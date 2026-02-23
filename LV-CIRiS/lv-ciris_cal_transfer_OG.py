@@ -133,22 +133,24 @@ create_image(image_array_hot)
 #assign corresponding band 4 image array for the two onboard sources and two external NIST sources
 
 lab1_DN_HCS_hot = image_array_hot[2][:, 422:471] #science image DN for HCS
-lab2_DN_HCS_hot = image_array_hot[12][:, 422:471] #science image DN for HCS after temp change 
 
 onb1_DN_HCS_hota = image_array_hot[1][:, 422:471] #onboard cal image DN for HCS 
 onb1_DN_HCS_hotb = image_array_hot[4][:, 422:471] #onboard cal image DN for HCS 
 onb1_DN_HCS_hot = (onb1_DN_HCS_hota + onb1_DN_HCS_hotb) / 2
+
+lab2_DN_HCS_hot = image_array_hot[12][:, 422:471] #science image DN for HCS after temp change 
 
 onb2_DN_HCS_hota = image_array_hot[11][:, 422:471] #onboard cal image DN for HCS after temp change 
 onb2_DN_HCS_hotb = image_array_hot[14][:, 422:471] #onboard cal image DN for HCS after temp change 
 onb2_DN_HCS_hot = (onb2_DN_HCS_hota + onb2_DN_HCS_hotb) / 2
 
 lab1_DN_UCS_hot = image_array_hot[7][:, 422:471] #science image DN for UCS
-lab2_DN_UCS_hot = image_array_hot[17][:, 422:471] #science image DN for UCS after temp change 
 
 onb1_DN_UCS_hota = image_array_hot[6][:, 422:471] #onboard cal image DN for UCS 
 onb1_DN_UCS_hotb = image_array_hot[9][:, 422:471] #onboard cal image DN for UCS 
 onb1_DN_UCS_hot = (onb1_DN_UCS_hota + onb1_DN_UCS_hotb) / 2
+
+lab2_DN_UCS_hot = image_array_hot[17][:, 422:471] #science image DN for UCS after temp change 
 
 onb2_DN_UCS_hota = image_array_hot[16][:, 422:471] #onboard cal image DN for UCS after temp change 
 onb2_DN_UCS_hotb = image_array_hot[19][:, 422:471] #onboard cal image DN for UCS after temp change 
@@ -159,26 +161,28 @@ onb2_DN_UCS_hot = (onb2_DN_UCS_hota + onb2_DN_UCS_hotb) / 2
 #take the average of the two leif temps and get the radiance of the NIST standard blackbodies 
 
 lab1_rad_HCS_hot = calculate_radiance(59.988)
-lab2_rad_HCS_hot = calculate_radiance(39.998)
 
 onb1_rad_HCS_hota = calculate_radiance(np.mean([60.00857971783982, 59.99649461468448]))
 onb1_rad_HCS_hotb = calculate_radiance(np.mean([59.997986348122865, 59.90735494880546]))
-onb1_rad_HCS_hot = (onb1_rad_HCS_hota + onb1_rad_HCS_hotb) / 2
+onb1_rad_HCS_hot = (onb1_rad_HCS_hota + onb1_rad_HCS_hotb) / 2 #apparent radiance of HCS hot from set 1
+
+lab2_rad_HCS_hot = calculate_radiance(39.998)
 
 onb2_rad_HCS_hota = calculate_radiance(np.mean([60.02635121803141, 59.98201563330045]))
 onb2_rad_HCS_hotb = calculate_radiance(np.mean([59.998508798543696, 59.982395327669906]))
-onb2_rad_HCS_hot = (onb2_rad_HCS_hota + onb2_rad_HCS_hotb) / 2
+onb2_rad_HCS_hot = (onb2_rad_HCS_hota + onb2_rad_HCS_hotb) / 2 #apparent radiance of HCS hot from set 2
 
 lab1_rad_UCS_hot = calculate_radiance(50.810)
-lab2_rad_UCS_hot = calculate_radiance(31.999)
 
 onb1_rad_UCS_hota = calculate_radiance(np.mean([50.80577366504855, 50.85008570995146]))
 onb1_rad_UCS_hotb = calculate_radiance(np.mean([50.854114077669905, 50.803934395146]))
-onb1_rad_UCS_hot = (onb1_rad_UCS_hota + onb1_rad_UCS_hotb) / 2
+onb1_rad_UCS_hot = (onb1_rad_UCS_hota + onb1_rad_UCS_hotb) / 2 #apparent radiance of UCS hot from set 1
+
+lab2_rad_UCS_hot = calculate_radiance(31.999)
 
 onb2_rad_UCS_hota = calculate_radiance(np.mean([50.58066446569519, 50.62097260170006]))
 onb2_rad_UCS_hotb = calculate_radiance(np.mean([50.54795813106796, 50.59227017597088]))
-onb2_rad_UCS_hot = (onb2_rad_UCS_hota + onb2_rad_UCS_hotb) / 2
+onb2_rad_UCS_hot = (onb2_rad_UCS_hota + onb2_rad_UCS_hotb) / 2 #apparent radiance of UCS hot from set 2
 
 print(lab1_rad_HCS_hot, lab2_rad_HCS_hot)
 print(lab1_rad_UCS_hot, lab2_rad_UCS_hot)
@@ -212,6 +216,7 @@ UCS_transferred_diff = diff1_rad_UCS_hot - ((diff2_rad_UCS_hot - diff1_rad_UCS_h
 
 #output np.nan for instances where the denominator is equal to zero 
 
+#true radiance of HCS hot 
 with np.errstate(divide='ignore', invalid='ignore'):
         denom_HCS_hot = diff2_DN_HCS_hot - diff1_DN_HCS_hot
         onb_rad_HCS_hot = np.where(
@@ -220,6 +225,7 @@ with np.errstate(divide='ignore', invalid='ignore'):
             np.nan
         )
 
+#true radiance of UCS hot 
 with np.errstate(divide='ignore', invalid='ignore'):
         denom_UCS_hot = diff2_DN_UCS_hot - diff1_DN_UCS_hot
         onb_rad_UCS_hot = np.where(
@@ -463,22 +469,24 @@ onb2_DN_UCS_amb = (onb2_DN_UCS_amba + onb2_DN_UCS_ambb) / 2
 #take the average of the two leif temps and get the radiance of the NIST standard
 #blackbodies
 lab1_rad_HCS_amb = calculate_radiance(15.000)
-lab2_rad_HCS_amb = calculate_radiance(34.981)
 
 onb1_rad_HCS_amba = calculate_radiance(np.mean([34.98509479751252, 34.9589143788867]))
 onb1_rad_HCS_ambb = calculate_radiance(np.mean([35.0139306029579, 35.0106339576856]))
 onb1_rad_HCS_amb = (onb1_rad_HCS_amba + onb1_rad_HCS_ambb) / 2
+
+lab2_rad_HCS_amb = calculate_radiance(34.981)
 
 onb2_rad_HCS_amba = calculate_radiance(np.mean([34.98308091915669, 34.97301152737754]))
 onb2_rad_HCS_ambb = calculate_radiance(np.mean([34.97905316244503, 34.96898377066587]))
 onb2_rad_HCS_amb = (onb2_rad_HCS_amba + onb2_rad_HCS_ambb) / 2
 
 lab1_rad_UCS_amb = calculate_radiance(15.002)
-lab2_rad_UCS_amb = calculate_radiance(26.487) 
 
 onb1_rad_UCS_amba = calculate_radiance(np.mean([26.504603355348067, 26.546936536855696]))
 onb1_rad_UCS_ambb = calculate_radiance(np.mean([26.478472622478392, 26.522775502464924]))
 onb1_rad_UCS_amb = (onb1_rad_UCS_amba + onb1_rad_UCS_ambb) / 2
+
+lab2_rad_UCS_amb = calculate_radiance(26.487) 
 
 onb2_rad_UCS_amba = calculate_radiance(np.mean([26.528819581374194, 26.57312490520249]))
 onb2_rad_UCS_ambb = calculate_radiance(np.mean([26.526807841055586, 26.571109805111107]))
@@ -516,6 +524,7 @@ UCS_transferred_diff_amb = diff1_rad_UCS_amb - ((diff2_rad_UCS_amb - diff1_rad_U
 
 #output np.nan for instances where the denominator is equal to zero 
 
+#true radiance of HCS amb
 with np.errstate(divide='ignore', invalid='ignore'):
         denom_HCS_amb = diff2_DN_HCS_amb - diff1_DN_HCS_amb
         onb_rad_HCS_amb = np.where(
@@ -524,6 +533,7 @@ with np.errstate(divide='ignore', invalid='ignore'):
             np.nan
         )
 
+#true radiance of UCS amb
 with np.errstate(divide='ignore', invalid='ignore'):
         denom_UCS_amb = diff2_DN_UCS_amb - diff1_DN_UCS_amb
         onb_rad_UCS_amb = np.where(
@@ -706,22 +716,24 @@ onb2_DN_UCS_cold = (onb2_DN_UCS_colda + onb2_DN_UCS_coldb) / 2
 #take the average of the two leif temps and get the radiance of the NIST standard blackbodies 
 
 lab1_rad_HCS_cold = calculate_radiance(-9.921)
-lab2_rad_HCS_cold = calculate_radiance(10.07)
 
 onb1_rad_HCS_colda = calculate_radiance(np.mean([-9.913432312953539, -9.895989323546587]))
 onb1_rad_HCS_coldb = calculate_radiance(np.mean([-9.90761798315122, -9.90761798315122]))
 onb1_rad_HCS_cold = (onb1_rad_HCS_colda + onb1_rad_HCS_coldb) / 2
+
+lab2_rad_HCS_cold = calculate_radiance(10.07)
 
 onb2_rad_HCS_colda = calculate_radiance(np.mean([-9.912605504587155, -9.89322602168474]))
 onb2_rad_HCS_coldb = calculate_radiance(np.mean([-9.899865543414798, -9.88629877387605]))
 onb2_rad_HCS_cold = (onb2_rad_HCS_colda + onb2_rad_HCS_coldb) / 2
 
 lab1_rad_UCS_cold = calculate_radiance(-19.246)
-lab2_rad_UCS_cold = calculate_radiance(0.716)
 
 onb1_rad_UCS_colda = calculate_radiance(np.mean([-19.291946284093754, -19.212483776795395]))
 onb1_rad_UCS_coldb = calculate_radiance(np.mean([-19.278134666666666, -19.198744999999995]))
 onb1_rad_UCS_cold = (onb1_rad_UCS_colda + onb1_rad_UCS_coldb) / 2
+
+lab2_rad_UCS_cold = calculate_radiance(0.716)
 
 onb2_rad_UCS_colda = calculate_radiance(np.mean([-19.21088140116764, -19.12948757297748]))
 onb2_rad_UCS_coldb = calculate_radiance(np.mean([-19.210545666861286, -19.127206939694716]))
@@ -923,11 +935,12 @@ create_image(image_array_ramp)
 #assign corresponding band 4 image array for the two onboard sources and two external NIST sources
 
 lab1_DN_HCS_ramp = image_array_ramp[2][:, 422:471] #science image DN for HCS
-lab2_DN_HCS_ramp = image_array_ramp[7][:, 422:471] #science image DN for HCS after temp change 
 
 onb1_DN_HCS_rampa = image_array_ramp[1][:, 422:471] #onboard cal image DN for HCS 
 onb1_DN_HCS_rampb = image_array_ramp[4][:, 422:471] #onboard cal image DN for HCS 
 onb1_DN_HCS_ramp = (onb1_DN_HCS_rampa + onb1_DN_HCS_rampb) / 2
+
+lab2_DN_HCS_ramp = image_array_ramp[7][:, 422:471] #science image DN for HCS after temp change 
 
 onb2_DN_HCS_rampa = image_array_ramp[6][:, 422:471] #onboard cal image DN for HCS after temp change 
 onb2_DN_HCS_rampb = image_array_ramp[9][:, 422:471] #onboard cal image DN for HCS after temp change 
@@ -938,11 +951,12 @@ onb2_DN_HCS_ramp = (onb2_DN_HCS_rampa + onb2_DN_HCS_rampb) / 2
 #take the average of the two leif temps and get the radiance of the NIST standard blackbodies 
 
 lab1_rad_HCS_ramp = calculate_radiance(15.06)
-lab2_rad_HCS_ramp = calculate_radiance(35.07)
 
 onb1_rad_HCS_rampa = calculate_radiance(np.mean([15.047672656419131, 15.065169950205679]))
 onb1_rad_HCS_rampb = calculate_radiance(np.mean([15.078778956484093, 15.072946525221916]))
 onb1_rad_HCS_ramp = (onb1_rad_HCS_rampa + onb1_rad_HCS_rampb) / 2
+
+lab2_rad_HCS_ramp = calculate_radiance(35.07)
 
 onb2_rad_HCS_rampa = calculate_radiance(np.mean([15.091766998700741, 15.08982243395409]))
 onb2_rad_HCS_rampb = calculate_radiance(np.mean([15.128723011825969, 15.124825865248994]))
@@ -1063,6 +1077,78 @@ plt.title('HCS & UCS Calibration Transfer from Ramp-to-Ambient TVAC Test')
 
 plt.tight_layout()
 plt.show()
+
+
+#%%
+def convert2array(num):
+    
+    new_array = np.full_like(onb_rad_HCS_amb, num)
+
+    return(new_array)
+
+
+#%%
+app_rad_HCS_nums = np.array((onb1_rad_HCS_amb, onb2_rad_HCS_amb, onb1_rad_HCS_cold, onb2_rad_HCS_cold, onb1_rad_HCS_hot, onb2_rad_HCS_hot, onb1_rad_HCS_ramp, onb2_rad_HCS_ramp))
+
+app_rad_HCS = []
+for i in app_rad_HCS_nums:
+    
+    new_array = convert2array(i)
+    app_rad_HCS.append(new_array)
+    
+app_rad_HCS = np.array(app_rad_HCS)
+
+
+#%%
+true_rad_HCS = np.array((onb_rad_HCS_amb, onb_rad_HCS_amb, onb_rad_HCS_cold, onb_rad_HCS_cold, onb_rad_HCS_hot, onb_rad_HCS_hot, onb_rad_HCS_ramp, onb_rad_HCS_ramp))
+print((true_rad_HCS[0]))
+
+
+#%%
+# Means along the 8-point axis
+app_rad_HCS_mean = np.mean(app_rad_HCS, axis=0)   # (640,48)
+true_rad_HCS_mean = np.mean(true_rad_HCS, axis=0)
+
+# Compute slope
+slope_HCS = np.sum((app_rad_HCS - app_rad_HCS_mean) * (true_rad_HCS - true_rad_HCS_mean), axis=0) / np.sum((app_rad_HCS - app_rad_HCS_mean)**2, axis=0)
+
+# Compute intercept
+intercept_HCS = true_rad_HCS_mean - slope_HCS * app_rad_HCS_mean
+
+np.save('HCS_slope_lv.npy', slope_HCS)
+np.save('HCS_intercept_lv.npy', intercept_HCS)
+
+
+#%%
+app_rad_UCS_nums = np.array((onb1_rad_UCS_amb, onb2_rad_UCS_amb, onb1_rad_UCS_cold, onb2_rad_UCS_cold, onb1_rad_UCS_hot, onb2_rad_UCS_hot))
+
+app_rad_UCS = []
+
+for i in app_rad_UCS_nums:
+    
+    new_array = convert2array(i)
+    app_rad_UCS.append(new_array)
+    
+app_rad_UCS = np.array(app_rad_UCS)
+
+
+#%%
+true_rad_UCS = np.array((onb_rad_UCS_amb, onb_rad_UCS_amb, onb_rad_UCS_cold, onb_rad_UCS_cold, onb_rad_UCS_hot, onb_rad_UCS_hot))
+
+
+#%%
+# Means along the 8-point axis
+app_rad_UCS_mean = np.mean(app_rad_UCS, axis=0)   # (640,48)
+true_rad_UCS_mean = np.mean(true_rad_UCS, axis=0)
+
+# Compute slope
+slope_UCS = np.sum((app_rad_UCS - app_rad_UCS_mean) * (true_rad_UCS - true_rad_UCS_mean), axis=0) / np.sum((app_rad_UCS - app_rad_UCS_mean)**2, axis=0)
+
+# Compute intercept
+intercept_UCS = true_rad_UCS_mean - slope_UCS * app_rad_UCS_mean
+
+np.save('UCS_slope_lv.npy', slope_UCS)
+np.save('UCS_intercept_lv.npy', intercept_UCS)
 
 
 #%%
