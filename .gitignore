@@ -2,3 +2,5 @@
 *.npy
 *.jpg
 *.zip
+.vscode/
+.venv/
