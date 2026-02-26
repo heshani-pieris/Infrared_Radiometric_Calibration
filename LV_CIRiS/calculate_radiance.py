@@ -9,7 +9,7 @@
 #returns:
 #- radiance: the calculated radiance in W m^-2 sr^-1
 
-
+#%%
 import numpy as np
 from scipy.integrate import quad
 
@@ -44,3 +44,5 @@ def calculate_radiance(spec_interp, temp, lambda1, lambda2, emissivity):
 
 
 
+
+# %%
