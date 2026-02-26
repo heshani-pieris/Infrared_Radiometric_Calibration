@@ -18,7 +18,7 @@ def open_FITS(filename):
     
     #change location of FITS filepath as needed
     
-    fits_path = os.path.join('..', filename)
+    fits_path = os.path.join('../..', filename)
 
     hdul = fits.open(fits_path)
 
@@ -37,12 +37,12 @@ def open_FITS(filename):
 #%%
 # This section is changed from previous version to read in the LV-CIRiS filter response function
 
-excel_path = os.path.join('..', 'Band4_LV-CIRIS.xlsx')
+excel_path = os.path.join('../..', 'Band4_LV-CIRIS.xlsx')
 df = pd.read_excel(excel_path, sheet_name='1', skiprows=7)
 
 #extract the wavelength and transmission data from the first two columns of the data sheet
 wavelength_nm = df.iloc[:, 0].values  
-response = df['9-Shifted'].values           
+response = df['Average'].values           
 
 wavelength_um = wavelength_nm * 1e-3
 
@@ -191,7 +191,7 @@ with np.errstate(divide='ignore', invalid='ignore'):
             np.nan
         )
 
-
+print('True radiance of HCS hot source:', onb_rad_HCS_hot)
 #===================================================================================================================================================================================================================================================================
 #REPEAT THE ABOVE STEPS FOR THE AMBIENT TVAC TEST
 
