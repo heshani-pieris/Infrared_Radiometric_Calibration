@@ -38,26 +38,38 @@ def bin_2d_array(primary_hdu, i):
     # Create 2D coordinate grids
     X, Y = np.meshgrid(x, y)  
 
-    #we need a meshgrid so it's easier to get (0,0), (0,1), (0,2) etc. when unraveled
-    # Flatten arrays for binned_statistic_2d
-    x_flat = X.ravel()
-    y_flat = Y.ravel()
-    
-    data_flat = data.ravel()
+    # 2. Define the region to average (rows 40 through 60)
+    row_start, row_end = 40, 60
+    slice_data = data[row_start:row_end, :]
 
-    # Define the bin edges (adjust as needed)
-    y_bins = np.arange(0, 641, 640)  # 1 bin that avoids smudges
-    #print(x_bins)
-    x_bins = np.arange(nx+1)  # bin for each pixel
+    # 3. Method: Squash the 2D slice into a 1D average profile
+    # axis=0 means "average along the columns" (squashing the rows)
+    profile = np.mean(slice_data, axis=0)
 
-    # Compute binned statistics (mean of each bin)
-    returns = stats.binned_statistic_2d(
-        x_flat, y_flat, data_flat, statistic='mean', bins=[x_bins, y_bins]
-    )
+    # --- Visualization ---
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 8), gridspec_kw={'height_ratios': [1, 1]})
 
-    avg_array = (returns.statistic.flatten())
-    
-    return(avg_array)
+    # Top Plot: Original Image
+    ax1.pcolormesh(data, cmap='viridis')
+    ax1.set_title('Step 1: The Original Image (Red box is our slice)')
+    # Draw a rectangle to show which rows we are averaging
+    rect = plt.Rectangle((0, row_start), nx-1, row_end-row_start, 
+                        linewidth=2, edgecolor='red', facecolor='none', label='Rows being averaged')
+    ax1.add_patch(rect)
+    ax1.set_ylabel('Row Index')
+    ax1.legend()
+
+    # Bottom Plot: The 1D Profile
+    ax2.plot(profile, color='red', linewidth=2)
+    ax2.set_title(f'Step 2: The Averaged Profile (The "Heartbeat" of those rows)')
+    ax2.set_xlabel('Column Index (Pixel Width)')
+    ax2.set_ylabel('Average Intensity')
+    ax2.grid(True, linestyle='--', alpha=0.6)
+
+    plt.tight_layout()
+    plt.show()    
+
+    return(profile)
 
 
 #%%
@@ -92,7 +104,7 @@ def plot_image_histogram(img_array, primary_hdu, bin_2d_array):
         #flattened_data = primary_hdu.data[i].flatten()
 
         #ax[1].hist(flattened_data, bins=100, fc='k', ec='k'); #, range = (32000, 38000)
-        plt.show()
+        #plt.show()
 
 
     return(avg_arrays)
