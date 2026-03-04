@@ -1,5 +1,6 @@
 #%%
 import numpy as np
+import matplotlib.pyplot as plt
 from open_FITS_cube import open_FITS
 from read_filter_excel import read_filter_excel
 from calculate_radiance import calculate_radiance
@@ -141,11 +142,11 @@ onb2_rad_UCS_amb = (onb2_rad_UCS_amba + onb2_rad_UCS_ambb) / 2 #average apparent
 
 
 #%%
-diff1_DN_UCS_amb, diff2_DN_UCS_amb, diff1_DN_HCS_amb, diff2_DN_HCS_amb = get_DN_difference(image_array_amb, 422, 471, 'ambient') #DN differences for HCS and UCS at temps T1 and T2 for hot TVAC test
+diff1_DN_UCS_amb, diff2_DN_UCS_amb, diff1_DN_HCS_amb, diff2_DN_HCS_amb = get_DN_difference(image_array_amb, 251, 422, 'ambient') #DN differences for HCS and UCS at temps T1 and T2 for hot TVAC test
 
 
 # %%
-onb_rad_UCS_amb, onb_rad_HCS_amb = find_true_radiance(diff1_DN_UCS_amb, diff2_DN_UCS_amb, lab1_rad_UCS_amb, lab2_rad_UCS_amb, diff1_DN_HCS_amb, diff2_DN_HCS_amb, lab1_rad_HCS_amb, lab2_rad_HCS_amb) #true radiance of onboard sources for cold TVAC test
+onb_rad_UCS_amb, onb_rad_HCS_amb = find_true_radiance('ambient',diff1_DN_UCS_amb, diff2_DN_UCS_amb, lab1_rad_UCS_amb, lab2_rad_UCS_amb, diff1_DN_HCS_amb, diff2_DN_HCS_amb, lab1_rad_HCS_amb, lab2_rad_HCS_amb) #true radiance of onboard sources for cold TVAC test
 
 
 # %%
@@ -162,19 +163,19 @@ image_array_ramp = open_FITS('../..', 'Ramp_CIRIS_Cal_Transfer.fits')
 #blackbodies
 lab1_rad_HCS_ramp = calculate_radiance(spec_interp, 15.06, lambda1, lambda2, emissivity)
 
-onb1_rad_HCS_rampa = calculate_radiance(np.mean([15.047672656419131, 15.065169950205679])) #apparent radiance of HCS image before science (at T1)
-onb1_rad_HCS_rampb = calculate_radiance(np.mean([15.078778956484093, 15.072946525221916])) #apparent radiance of HCS image after science (at T1)
+onb1_rad_HCS_rampa = calculate_radiance(spec_interp,np.mean([15.047672656419131, 15.065169950205679]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T1)
+onb1_rad_HCS_rampb = calculate_radiance(spec_interp,np.mean([15.078778956484093, 15.072946525221916]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T1)
 onb1_rad_HCS_ramp = (onb1_rad_HCS_rampa + onb1_rad_HCS_rampb) / 2 #average apparent radiance of HCS images at T1
 
 lab2_rad_HCS_ramp = calculate_radiance(spec_interp, 35.07, lambda1, lambda2, emissivity)
 
-onb2_rad_HCS_rampa = calculate_radiance(np.mean([15.091766998700741, 15.08982243395409])) #apparent radiance of HCS image before science (at T2)
-onb2_rad_HCS_rampb = calculate_radiance(np.mean([15.128723011825969, 15.124825865248994])) #apparent radiance of HCS image after science (at T2)
+onb2_rad_HCS_rampa = calculate_radiance(spec_interp,np.mean([15.091766998700741, 15.08982243395409]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T2)
+onb2_rad_HCS_rampb = calculate_radiance(spec_interp,np.mean([15.128723011825969, 15.124825865248994]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T2)
 onb2_rad_HCS_ramp = (onb2_rad_HCS_rampa + onb2_rad_HCS_rampb) / 2 #average apparent radiance of HCS images at T2
 
 
 #%%
-diff1_DN_HCS_ramp, diff2_DN_HCS_ramp, = get_DN_difference(image_array_ramp, 422, 471, 'ramp') #DN differences for HCS at temps T1 and T2 for ramp TVAC test
+diff1_DN_HCS_ramp, diff2_DN_HCS_ramp, = get_DN_difference(image_array_ramp, 251, 422, 'ramp') #DN differences for HCS at temps T1 and T2 for ramp TVAC test
 
 
 # %%
@@ -188,7 +189,7 @@ print('True radiance of HCS ramp source:', onb_rad_HCS_ramp)
 
 #%%
 
-band4_shape = (640, 48)
+band3_shape = (640, 171)
 
 #collect the apparent radiance values for UCS (x-axis) into one array
 app_rad_UCS_nums = np.array((onb1_rad_UCS_amb, onb2_rad_UCS_amb, onb1_rad_UCS_cold, onb2_rad_UCS_cold, onb1_rad_UCS_hot, onb2_rad_UCS_hot))
@@ -199,7 +200,7 @@ app_rad_UCS_arrays = []
 
 for num in app_rad_UCS_nums:
 
-    array = convert2array(num, band4_shape)
+    array = convert2array(num, band3_shape)
 
     app_rad_UCS_arrays.append(array)
 
@@ -219,8 +220,8 @@ print(slope_UCS)
 
 #%%
 #save the pixel-wise slope and intercept values for UCS as .npy files
-np.save('UCS_slope_lv.npy', slope_UCS)
-np.save('UCS_intercept_lv.npy', intercept_UCS)
+np.save('UCS_slope_lv_band3.npy', slope_UCS)
+np.save('UCS_intercept_lv_band3.npy', intercept_UCS)
 
 #=========================================================================================================================================================================================================================================================================================================================================
 
@@ -236,7 +237,7 @@ app_rad_HCS_arrays = []
 
 for num1 in app_rad_HCS_nums:
 
-    array1 = convert2array(num1, band4_shape)
+    array1 = convert2array(num1, band3_shape)
 
     app_rad_HCS_arrays.append(array1)
 
@@ -265,8 +266,10 @@ plt.colorbar()
 
 #%%
 #save the pixel-wise slope and intercept values for HCS as .npy files
-np.save('HCS_slope_lv.npy', slope_HCS)
-np.save('HCS_intercept_lv.npy', intercept_HCS)
+np.save('HCS_slope_lv_band3.npy', slope_HCS)
+np.save('HCS_intercept_lv_band3.npy', intercept_HCS)
 
 #print(np.shape(app_rad_HCS_array)) #should be (6, 640, 48)
 
+
+# %%
