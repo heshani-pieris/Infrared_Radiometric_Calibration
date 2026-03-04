@@ -14,7 +14,7 @@ def open_FITS(filename):
     # Location of FITS files
     #change filepath as needed
     
-    fits_path = os.path.join('..', filename)
+    fits_path = os.path.join('../..', filename)
 
     hdul = fits.open(fits_path)
 
@@ -31,12 +31,12 @@ def open_FITS(filename):
 
 
 #%%
-excel_path = os.path.join('..', 'Band4_LV-CIRIS.xlsx')
+excel_path = os.path.join('../..', 'Band4_LV-CIRIS.xlsx')
 df = pd.read_excel(excel_path, sheet_name='1', skiprows=7)
 
 #extract the wavelength and transmission data from the first two columns of the data sheet
 wavelength_nm = df.iloc[:, 0].values  
-response = df['9-Shifted'].values           
+response = df['Average'].values           
 
 wavelength_um = wavelength_nm * 1e-3
 
@@ -49,7 +49,6 @@ spec_interp = interp1d(
 )
 
 
-#%%
 # %%
 #create function to calculate blackbody radiance of external source (and apparent radiance for non-blackbody sources)
 #input wavelength should be in m and temp in K
@@ -68,7 +67,6 @@ def integral_func_band4(wl, T):
     return planck * spec_interp(wl_um)
 
 
-#%%
 # %%
 #function to integrate planck x filter response over wavelength range of filter 
 #temp input is in C 
@@ -292,7 +290,7 @@ plt.ylabel('Radiance Difference (W m$^{-2}$ sr$^{-1}$)', fontsize=13)
 plt.xlabel('Signal Difference (DN)', fontsize=13)
 plt.legend()
 
-plt.savefig('hcs_hot_lv.jpg', bbox_inches='tight', dpi=400)
+#plt.savefig('hcs_hot_lv.jpg', bbox_inches='tight', dpi=400)
 
 
 #%%
@@ -352,7 +350,7 @@ plt.ylabel('Radiance (W m$^{-2}$ sr$^{-1}$)', fontsize=13)
 plt.xlabel('Signal Difference (DN)', fontsize=13)
 plt.legend()
 
-plt.savefig('hcs_hot_lv1.jpg', bbox_inches='tight', dpi=400)
+#plt.savefig('hcs_hot_lv1.jpg', bbox_inches='tight', dpi=400)
 
 
 #%%
