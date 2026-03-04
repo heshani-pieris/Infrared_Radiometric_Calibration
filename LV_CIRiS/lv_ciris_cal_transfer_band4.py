@@ -296,6 +296,9 @@ with np.errstate(divide='ignore', invalid='ignore'):
         )
 
 
+#%%
+print('True radiance of UCS ambient source:', onb_rad_UCS_amb)
+
 #====================================================================================================================================================================================================================================================================================
 #REPEAT THE ABOVE STEPS FOR THE COLD TVAC TEST
 
@@ -399,7 +402,7 @@ with np.errstate(divide='ignore', invalid='ignore'):
             np.nan
         )
 
-
+print('True radiance of UCS cold source:', onb_rad_UCS_cold)
 #====================================================================================================================================================================================================================================================================================
 #REPEAT THE ABOVE STEPS FOR THE RAMP-TO-AMBIENT TVAC TEST FOR HCS ONLY (BECAUSE UCS WAS NOT TESTED IN RAMP-TO-AMBIENT TVAC)
 
@@ -461,6 +464,8 @@ with np.errstate(divide='ignore', invalid='ignore'):
             np.nan
         )
 
+#%%
+print('True radiance of HCS ramp source:', onb_rad_HCS_ramp)
 
 #=====================================================================================================================================================================================================================================================================================
 #Use the true radiance and apparent radiance values at the different temperatures to obtain the master calibration transfer curve for each onboard source
