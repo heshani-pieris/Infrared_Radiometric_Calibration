@@ -5,12 +5,12 @@
 #filename: name of FITS file (including .fits extension)
 #returns: 3D array of 2D image arrays (shape: [num_images, height, width])
 
-
+#%%
 import os
 from astropy.io import fits
 import numpy as np
 
-
+#%%
 def open_FITS(dirname, filename):
     
     fits_path = os.path.join(dirname, filename)
@@ -27,3 +27,5 @@ def open_FITS(dirname, filename):
     primary_hdu = primary_hdu.astype(np.int32)
 
     return(primary_hdu)
+
+# %%
