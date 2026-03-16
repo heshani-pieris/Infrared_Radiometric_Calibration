@@ -287,6 +287,7 @@ plt.legend()
 
 
 # %%
+"""
 #stack avg/max series for the images with the hot-source visible, then take max of that array 
 mean_avgDN = np.max(avg_arrays, axis=0)
 fig, ax = plt.subplots(2, 1, figsize=(8,12))
@@ -298,5 +299,5 @@ ax[1].plot(x_plot, gaussian_filter1d(median_avgs, 5), color='red', linestyle='--
 ax[1].axvline(x = 77, color = 'k', linestyle = '--')
 ax[1].axvline(x = 240, color = 'k', linestyle = '--')
 ax[1].axvline(x = 403, color = 'k', linestyle = '--')
-
+"""
 # %%
