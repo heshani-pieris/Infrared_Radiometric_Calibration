@@ -40,4 +40,3 @@ def find_true_radiance(TVAC, diff1_DN_1CS, diff2_DN_1CS, lab1_rad_1CS, lab2_rad_
             )
 
         return onb_rad_1CS
-# %%
