@@ -41,8 +41,3 @@ def calculate_radiance(spec_interp, temp, lambda1, lambda2, emissivity):
     return(radiance * emissivity)
 
 
-
-
-
-
-# %%
