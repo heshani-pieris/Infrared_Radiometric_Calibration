@@ -1,5 +1,6 @@
 #%%
 import numpy as np
+import matplotlib.pyplot as plt
 from open_FITS_cube import open_FITS
 from read_filter_excel import read_filter_excel
 from calculate_radiance import calculate_radiance
