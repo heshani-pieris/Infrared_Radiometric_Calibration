@@ -26,4 +26,4 @@ def find_coefficients(app_rad_array, true_rad_array):
     intercept = true_rad_mean - slope * app_rad_mean
 
     return slope, intercept
-# %%
+
