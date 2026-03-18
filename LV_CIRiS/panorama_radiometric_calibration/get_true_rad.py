@@ -25,10 +25,10 @@ def get_true_calrad(cal_imgs):
     lambda_ranges = [(9e-6, 1.5e-5), (7e-6, 8.6e-6), (6.8e-6, 8.2e-6), (6.5e-6, 8e-6)]  # Example wavelength ranges for each band
 
     transmission_funcs = [
-        read_filter_excel('../../..', 'Band4_LV-CIRIS.xlsx', '1', 7),
-        read_filter_excel('../../..', 'Band3_LV-CIRIS.xlsx', '26', 9),
-        read_filter_excel('../../..', 'Band2_LV-CIRIS.xlsx', '24', 9),
-        read_filter_excel('../../..', 'Band1_LV-CIRIS.xlsx', '14', 9)
+        read_filter_excel('../filter_functions', 'Band4_LV-CIRIS.xlsx', '1', 7),
+        read_filter_excel('../filter_functions', 'Band3_LV-CIRIS.xlsx', '26', 9),
+        read_filter_excel('../filter_functions', 'Band2_LV-CIRIS.xlsx', '24', 9),
+        read_filter_excel('../filter_functions', 'Band1_LV-CIRIS.xlsx', '14', 9)
     ]
 
     calsrc_radiance = [[] for _ in range(4)]
