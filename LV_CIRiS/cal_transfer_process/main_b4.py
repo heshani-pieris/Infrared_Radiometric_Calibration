@@ -1,5 +1,6 @@
 #%%
 import numpy as np
+import matplotlib.pyplot as plt
 from open_FITS_cube import open_FITS
 from read_filter_excel import read_filter_excel
 from calculate_radiance import calculate_radiance
@@ -10,14 +11,14 @@ from calibration_coefficients import find_coefficients
 
 
 #%%
-spec_interp = read_filter_excel('../..', 'Band4_LV-CIRIS.xlsx', '1', 7)
+spec_interp = read_filter_excel('../filter_functions', 'Band4_LV-CIRIS.xlsx', '1', 7)
 lambda1 = 9e-6 #m
 lambda2 = 1.5e-5 #m
 emissivity = 0.9981
 
 
 #%%
-image_array_hot = open_FITS('../..', 'Hot_CIRIS_Cal_Transfer.fits')
+image_array_hot = open_FITS('../fits_products', 'Hot_CIRIS_Cal_Transfer.fits')
 
 
 #%%
@@ -57,12 +58,12 @@ diff1_DN_HCS_hot, diff2_DN_HCS_hot, diff1_DN_UCS_hot, diff2_DN_UCS_hot = get_DN_
 onb_rad_HCS_hot, onb_rad_UCS_hot = find_true_radiance(diff1_DN_HCS_hot, diff2_DN_HCS_hot, lab1_rad_HCS_hot, lab2_rad_HCS_hot, diff1_DN_UCS_hot, diff2_DN_UCS_hot, lab1_rad_UCS_hot, lab2_rad_UCS_hot) #true radiance of onboard sources for hot TVAC test
 
 # %%
-print('True radiance of HCS hot source:', onb_rad_HCS_hot)
+#print('True radiance of HCS hot source:', onb_rad_HCS_hot)
 
 #========================================================================================================================================================================================================================================================================================================================================
 
 #%%
-image_array_cold = open_FITS('../..', 'Cold_CIRIS_Cal_Transfer.fits')
+image_array_cold = open_FITS('../fits_products', 'Cold_CIRIS_Cal_Transfer.fits')
 
 
 #%%
@@ -103,12 +104,12 @@ diff1_DN_UCS_cold, diff2_DN_UCS_cold, diff1_DN_HCS_cold, diff2_DN_HCS_cold = get
 onb_rad_UCS_cold, onb_rad_HCS_cold = find_true_radiance(diff1_DN_UCS_cold, diff2_DN_UCS_cold, lab1_rad_UCS_cold, lab2_rad_UCS_cold, diff1_DN_HCS_cold, diff2_DN_HCS_cold, lab1_rad_HCS_cold, lab2_rad_HCS_cold) #true radiance of onboard sources for cold TVAC test
 
 # %%
-print('True radiance of UCS cold source:', onb_rad_UCS_cold)
+#print('True radiance of UCS cold source:', onb_rad_UCS_cold)
 
 #========================================================================================================================================================================================================================================================================================================================================
 
 #%%
-image_array_amb = open_FITS('../..', 'Amb_CIRIS_Cal_Transfer.fits')
+image_array_amb = open_FITS('../fits_products', 'Amb_CIRIS_Cal_Transfer.fits')
 
 
 # %%
@@ -149,12 +150,12 @@ onb_rad_UCS_amb, onb_rad_HCS_amb = find_true_radiance(diff1_DN_UCS_amb, diff2_DN
 
 
 # %%
-print('True radiance of UCS ambient source:', onb_rad_UCS_amb)
+#print('True radiance of UCS ambient source:', onb_rad_UCS_amb)
 
 #========================================================================================================================================================================================================================================================================================================================================
 
 # %%
-image_array_ramp = open_FITS('../..', 'Ramp_CIRIS_Cal_Transfer.fits')
+image_array_ramp = open_FITS('../fits_products', 'Ramp_CIRIS_Cal_Transfer.fits')
 
 
 # %%
@@ -180,9 +181,9 @@ diff1_DN_HCS_ramp, diff2_DN_HCS_ramp, = get_DN_difference(image_array_ramp, 422,
 # %%
 onb_rad_HCS_ramp = find_true_radiance('Ramp', diff1_DN_HCS_ramp, diff2_DN_HCS_ramp, lab1_rad_HCS_ramp, lab2_rad_HCS_ramp, np.nan, np.nan, np.nan, np.nan) #true radiance of HCS for ramp TVAC test
 
-print(np.shape(onb_rad_HCS_ramp))
+#print(np.shape(onb_rad_HCS_ramp))
 # %%
-print('True radiance of HCS ramp source:', onb_rad_HCS_ramp)
+#print('True radiance of HCS ramp source:', onb_rad_HCS_ramp)
 
 #========================================================================================================================================================================================================================================================================================================================================
 
@@ -214,13 +215,13 @@ true_rad_UCS_array = np.array((onb_rad_UCS_amb, onb_rad_UCS_amb, onb_rad_UCS_col
 
 #%%
 slope_UCS, intercept_UCS = find_coefficients(app_rad_UCS_array, true_rad_UCS_array) #slope of master calibration transfer curve for UCS
-print(slope_UCS)
+#print(slope_UCS)
 
 
 #%%
 #save the pixel-wise slope and intercept values for UCS as .npy files
-np.save('UCS_slope_lv.npy', slope_UCS)
-np.save('UCS_intercept_lv.npy', intercept_UCS)
+#np.save('../npy_products/UCS_slope_lv.npy', slope_UCS)
+#np.save('../npy_products/UCS_intercept_lv.npy', intercept_UCS)
 
 #=========================================================================================================================================================================================================================================================================================================================================
 
@@ -265,8 +266,8 @@ plt.colorbar()
 
 #%%
 #save the pixel-wise slope and intercept values for HCS as .npy files
-np.save('HCS_slope_lv.npy', slope_HCS)
-np.save('HCS_intercept_lv.npy', intercept_HCS)
+#np.save('../npy_products/HCS_slope_lv.npy', slope_HCS)
+#np.save('../npy_products/HCS_intercept_lv.npy', intercept_HCS)
 
 #print(np.shape(app_rad_HCS_array)) #should be (6, 640, 48)
 
