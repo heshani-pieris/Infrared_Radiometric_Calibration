@@ -21,13 +21,13 @@ def calculate_gain(calsrc_radiance, cal_imgs):
         # Pull DN from the calibration images list and average it
         max_dn = cal_imgs[i][max_idx][0]
         min_dn = cal_imgs[i][min_idx][0]
-        print(max_dn.shape)
+        #print(max_dn.shape)
         
         # Now the Gain calculation is clean
         gain = (max_rad - min_rad) / (max_dn - min_dn)
 
-        print(max_tuple[3], min_tuple[3])
-        print(max_tuple[2], min_tuple[2])
+        #print(max_tuple[3], min_tuple[3])
+        #print(max_tuple[2], min_tuple[2])
 
         gains.append(gain)
     
