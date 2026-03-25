@@ -1,3 +1,6 @@
+#this function converts the raw temperature sensor bits in the hsk to actual temperatures 
+#in degrees Celsius using the reference temperatures and their corresponding bits from the header. 
+
 #The band IDs are defined as follows
 #0./0x0  - IR science port
 #1./0x1  - IR unheated cal
@@ -21,14 +24,14 @@ def convert_temps(header, cal_src):
     
     ref_temps = [-50, 50, 0, 20]
 
-    # Extract reference bits from header
+    #extract reference bits from header
     ref_keys = ['TS_REF_0', 'TS_REF_1', 'TS_REF_2', 'TS_REF_3']
     ref_bits = [header.get(k) for k in ref_keys]
     
-    # Fit a linear model to convert raw bits to actual temperatures
+    #fit a linear model to convert raw bits to actual temperatures
     m, c = np.polyfit(ref_bits, ref_temps, 1)
 
-    # convert UCS Sensors (TEMPSENSE_2 and TEMPSENSE_10) and HCS Sensors (TEMPSENSE_3 and TEMPSENSE_11) to actual temperatures
+    #convert UCS Sensors (TEMPSENSE_2 and TEMPSENSE_10) and HCS Sensors (TEMPSENSE_3 and TEMPSENSE_11) to actual temperatures
     if cal_src == 1:
         
         # UCS Sensors
