@@ -9,7 +9,7 @@ from convert2btemp import btemp_calibration
 from radiance_plot import plot_radiance
 from btemp_plot import plot_btemp
 
-hdul = fits.open('../fits_products/IMG_CIRIS_20251120_190142_521.fits')
+hdul = fits.open('../../../IMG_CIRIS_20251120_190142_521.fits')
 
 calibration_images, science_images = sort_images(hdul)
 
