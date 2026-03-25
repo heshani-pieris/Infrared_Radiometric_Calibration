@@ -22,7 +22,8 @@ def open_FITS(dirname, filename):
     #contains primary image data and metadata
     #this set of new files has no hsk (only index is 0)
     primary_hdu = hdul[0].data.transpose(0, 2, 1)
-
+    print(primary_hdu.shape)
+    
     # Convert to int32 to prevent unsigned underflow issues
     primary_hdu = primary_hdu.astype(np.int32)
 
