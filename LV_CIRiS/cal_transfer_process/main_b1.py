@@ -18,7 +18,7 @@ emissivity = 0.9981
 
 
 #%%
-image_array_hot = open_FITS('../fits_products', 'Hot_CIRIS_Cal_Transfer.fits')
+image_array_hot = open_FITS('../fits_products', 'Hot_CIRIS_Cal_Transfer480.fits')
 
 
 #%%
@@ -63,7 +63,7 @@ onb_rad_HCS_hot, onb_rad_UCS_hot = find_true_radiance('hot',diff1_DN_HCS_hot, di
 #========================================================================================================================================================================================================================================================================================================================================
 
 #%%
-image_array_cold = open_FITS('../fits_products', 'Cold_CIRIS_Cal_Transfer.fits')
+image_array_cold = open_FITS('../fits_products', 'Cold_CIRIS_Cal_Transfer480.fits')
 
 
 #%%
@@ -109,7 +109,7 @@ onb_rad_UCS_cold, onb_rad_HCS_cold = find_true_radiance('cold', diff1_DN_UCS_col
 #========================================================================================================================================================================================================================================================================================================================================
 
 #%%
-image_array_amb = open_FITS('../fits_products', 'Amb_CIRIS_Cal_Transfer.fits')
+image_array_amb = open_FITS('../fits_products', 'Ambient_CIRIS_Cal_Transfer480.fits')
 
 
 # %%
@@ -155,7 +155,7 @@ onb_rad_UCS_amb, onb_rad_HCS_amb = find_true_radiance('ambient', diff1_DN_UCS_am
 #========================================================================================================================================================================================================================================================================================================================================
 
 # %%
-image_array_ramp = open_FITS('../fits_products', 'Ramp_CIRIS_Cal_Transfer.fits')
+image_array_ramp = open_FITS('../fits_products', 'RampToAmbient_CIRIS_Cal_Transfer480.fits')
 
 
 # %%
@@ -220,8 +220,8 @@ slope_UCS, intercept_UCS = find_coefficients(app_rad_UCS_array, true_rad_UCS_arr
 
 #%%
 #save the pixel-wise slope and intercept values for UCS as .npy files
-np.save('../npy_products/UCS_slope_lv_band1.npy', slope_UCS)
-np.save('../npy_products/UCS_intercept_lv_band1.npy', intercept_UCS)
+np.save('../npy_products/UCS_slope_lv_band1_480.npy', slope_UCS)
+np.save('../npy_products/UCS_intercept_lv_band1_480.npy', intercept_UCS)
 
 #=========================================================================================================================================================================================================================================================================================================================================
 
@@ -266,8 +266,8 @@ plt.colorbar()
 
 #%%
 #save the pixel-wise slope and intercept values for HCS as .npy files
-np.save('../npy_products/HCS_slope_lv_band1.npy', slope_HCS)
-np.save('../npy_products/HCS_intercept_lv_band1.npy', intercept_HCS)
+np.save('../npy_products/HCS_slope_lv_band1_480.npy', slope_HCS)
+np.save('../npy_products/HCS_intercept_lv_band1_480.npy', intercept_HCS)
 
 #print(np.shape(app_rad_HCS_array)) #should be (6, 640, 48)
 

@@ -18,7 +18,7 @@ emissivity = 0.9981
 
 
 #%%
-image_array_hot = open_FITS('../fits_products', 'Hot_CIRIS_Cal_Transfer.fits')
+image_array_hot = open_FITS('../fits_products', 'Hot_CIRIS_Cal_Transfer480.fits')
 
 
 #%%
@@ -51,11 +51,11 @@ onb2_rad_UCS_hot = (onb2_rad_UCS_hota + onb2_rad_UCS_hotb) / 2 #average apparent
 
 
 # %%
-diff1_DN_HCS_hot, diff2_DN_HCS_hot, diff1_DN_UCS_hot, diff2_DN_UCS_hot = get_DN_difference(image_array_hot, 422, 471, 'hot') #DN differences for HCS and UCS at temps T1 and T2 for hot TVAC test
+diff1_DN_HCS_hot, diff2_DN_HCS_hot, diff1_DN_UCS_hot, diff2_DN_UCS_hot = get_DN_difference(image_array_hot, 403, 481, 'hot') #DN differences for HCS and UCS at temps T1 and T2 for hot TVAC test
 
 
 # %%
-onb_rad_HCS_hot, onb_rad_UCS_hot = find_true_radiance(diff1_DN_HCS_hot, diff2_DN_HCS_hot, lab1_rad_HCS_hot, lab2_rad_HCS_hot, diff1_DN_UCS_hot, diff2_DN_UCS_hot, lab1_rad_UCS_hot, lab2_rad_UCS_hot) #true radiance of onboard sources for hot TVAC test
+onb_rad_HCS_hot, onb_rad_UCS_hot = find_true_radiance('hot', diff1_DN_HCS_hot, diff2_DN_HCS_hot, lab1_rad_HCS_hot, lab2_rad_HCS_hot, diff1_DN_UCS_hot, diff2_DN_UCS_hot, lab1_rad_UCS_hot, lab2_rad_UCS_hot) #true radiance of onboard sources for hot TVAC test
 
 # %%
 #print('True radiance of HCS hot source:', onb_rad_HCS_hot)
@@ -63,7 +63,7 @@ onb_rad_HCS_hot, onb_rad_UCS_hot = find_true_radiance(diff1_DN_HCS_hot, diff2_DN
 #========================================================================================================================================================================================================================================================================================================================================
 
 #%%
-image_array_cold = open_FITS('../fits_products', 'Cold_CIRIS_Cal_Transfer.fits')
+image_array_cold = open_FITS('../fits_products', 'Cold_CIRIS_Cal_Transfer480.fits')
 
 
 #%%
@@ -97,11 +97,11 @@ onb2_rad_UCS_cold = (onb2_rad_UCS_colda + onb2_rad_UCS_coldb) / 2 #average appar
 
 
 # %%
-diff1_DN_UCS_cold, diff2_DN_UCS_cold, diff1_DN_HCS_cold, diff2_DN_HCS_cold = get_DN_difference(image_array_cold, 422, 471, 'cold') #DN differences for HCS and UCS at temps T1 and T2 for hot TVAC test
+diff1_DN_UCS_cold, diff2_DN_UCS_cold, diff1_DN_HCS_cold, diff2_DN_HCS_cold = get_DN_difference(image_array_cold, 403, 481, 'cold') #DN differences for HCS and UCS at temps T1 and T2 for hot TVAC test
 
 
 # %%
-onb_rad_UCS_cold, onb_rad_HCS_cold = find_true_radiance(diff1_DN_UCS_cold, diff2_DN_UCS_cold, lab1_rad_UCS_cold, lab2_rad_UCS_cold, diff1_DN_HCS_cold, diff2_DN_HCS_cold, lab1_rad_HCS_cold, lab2_rad_HCS_cold) #true radiance of onboard sources for cold TVAC test
+onb_rad_UCS_cold, onb_rad_HCS_cold = find_true_radiance('cold', diff1_DN_UCS_cold, diff2_DN_UCS_cold, lab1_rad_UCS_cold, lab2_rad_UCS_cold, diff1_DN_HCS_cold, diff2_DN_HCS_cold, lab1_rad_HCS_cold, lab2_rad_HCS_cold) #true radiance of onboard sources for cold TVAC test
 
 # %%
 #print('True radiance of UCS cold source:', onb_rad_UCS_cold)
@@ -109,7 +109,7 @@ onb_rad_UCS_cold, onb_rad_HCS_cold = find_true_radiance(diff1_DN_UCS_cold, diff2
 #========================================================================================================================================================================================================================================================================================================================================
 
 #%%
-image_array_amb = open_FITS('../fits_products', 'Amb_CIRIS_Cal_Transfer.fits')
+image_array_amb = open_FITS('../fits_products', 'Ambient_CIRIS_Cal_Transfer480.fits')
 
 
 # %%
@@ -142,11 +142,11 @@ onb2_rad_UCS_amb = (onb2_rad_UCS_amba + onb2_rad_UCS_ambb) / 2 #average apparent
 
 
 #%%
-diff1_DN_UCS_amb, diff2_DN_UCS_amb, diff1_DN_HCS_amb, diff2_DN_HCS_amb = get_DN_difference(image_array_amb, 422, 471, 'ambient') #DN differences for HCS and UCS at temps T1 and T2 for hot TVAC test
+diff1_DN_UCS_amb, diff2_DN_UCS_amb, diff1_DN_HCS_amb, diff2_DN_HCS_amb = get_DN_difference(image_array_amb, 403, 481, 'ambient') #DN differences for HCS and UCS at temps T1 and T2 for hot TVAC test
 
 
 # %%
-onb_rad_UCS_amb, onb_rad_HCS_amb = find_true_radiance(diff1_DN_UCS_amb, diff2_DN_UCS_amb, lab1_rad_UCS_amb, lab2_rad_UCS_amb, diff1_DN_HCS_amb, diff2_DN_HCS_amb, lab1_rad_HCS_amb, lab2_rad_HCS_amb) #true radiance of onboard sources for cold TVAC test
+onb_rad_UCS_amb, onb_rad_HCS_amb = find_true_radiance('ambient',diff1_DN_UCS_amb, diff2_DN_UCS_amb, lab1_rad_UCS_amb, lab2_rad_UCS_amb, diff1_DN_HCS_amb, diff2_DN_HCS_amb, lab1_rad_HCS_amb, lab2_rad_HCS_amb) #true radiance of onboard sources for cold TVAC test
 
 
 # %%
@@ -155,7 +155,7 @@ onb_rad_UCS_amb, onb_rad_HCS_amb = find_true_radiance(diff1_DN_UCS_amb, diff2_DN
 #========================================================================================================================================================================================================================================================================================================================================
 
 # %%
-image_array_ramp = open_FITS('../fits_products', 'Ramp_CIRIS_Cal_Transfer.fits')
+image_array_ramp = open_FITS('../fits_products', 'RampToAmbient_CIRIS_Cal_Transfer480.fits')
 
 
 # %%
@@ -163,19 +163,19 @@ image_array_ramp = open_FITS('../fits_products', 'Ramp_CIRIS_Cal_Transfer.fits')
 #blackbodies
 lab1_rad_HCS_ramp = calculate_radiance(spec_interp, 15.06, lambda1, lambda2, emissivity)
 
-onb1_rad_HCS_rampa = calculate_radiance(np.mean([15.047672656419131, 15.065169950205679])) #apparent radiance of HCS image before science (at T1)
-onb1_rad_HCS_rampb = calculate_radiance(np.mean([15.078778956484093, 15.072946525221916])) #apparent radiance of HCS image after science (at T1)
+onb1_rad_HCS_rampa = calculate_radiance(spec_interp,np.mean([15.047672656419131, 15.065169950205679]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T1)
+onb1_rad_HCS_rampb = calculate_radiance(spec_interp,np.mean([15.078778956484093, 15.072946525221916]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T1)
 onb1_rad_HCS_ramp = (onb1_rad_HCS_rampa + onb1_rad_HCS_rampb) / 2 #average apparent radiance of HCS images at T1
 
 lab2_rad_HCS_ramp = calculate_radiance(spec_interp, 35.07, lambda1, lambda2, emissivity)
 
-onb2_rad_HCS_rampa = calculate_radiance(np.mean([15.091766998700741, 15.08982243395409])) #apparent radiance of HCS image before science (at T2)
-onb2_rad_HCS_rampb = calculate_radiance(np.mean([15.128723011825969, 15.124825865248994])) #apparent radiance of HCS image after science (at T2)
+onb2_rad_HCS_rampa = calculate_radiance(spec_interp,np.mean([15.091766998700741, 15.08982243395409]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T2)
+onb2_rad_HCS_rampb = calculate_radiance(spec_interp,np.mean([15.128723011825969, 15.124825865248994]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T2)
 onb2_rad_HCS_ramp = (onb2_rad_HCS_rampa + onb2_rad_HCS_rampb) / 2 #average apparent radiance of HCS images at T2
 
 
 #%%
-diff1_DN_HCS_ramp, diff2_DN_HCS_ramp, = get_DN_difference(image_array_ramp, 422, 471, 'ramp') #DN differences for HCS at temps T1 and T2 for ramp TVAC test
+diff1_DN_HCS_ramp, diff2_DN_HCS_ramp, = get_DN_difference(image_array_ramp, 403, 481, 'ramp') #DN differences for HCS at temps T1 and T2 for ramp TVAC test
 
 
 # %%
@@ -189,7 +189,7 @@ onb_rad_HCS_ramp = find_true_radiance('Ramp', diff1_DN_HCS_ramp, diff2_DN_HCS_ra
 
 #%%
 
-band4_shape = (640, 48)
+band4_shape = (640, 77)
 
 #collect the apparent radiance values for UCS (x-axis) into one array
 app_rad_UCS_nums = np.array((onb1_rad_UCS_amb, onb2_rad_UCS_amb, onb1_rad_UCS_cold, onb2_rad_UCS_cold, onb1_rad_UCS_hot, onb2_rad_UCS_hot))
@@ -220,8 +220,8 @@ slope_UCS, intercept_UCS = find_coefficients(app_rad_UCS_array, true_rad_UCS_arr
 
 #%%
 #save the pixel-wise slope and intercept values for UCS as .npy files
-#np.save('../npy_products/UCS_slope_lv.npy', slope_UCS)
-#np.save('../npy_products/UCS_intercept_lv.npy', intercept_UCS)
+np.save('../npy_products/UCS_slope_lv_band4_480.npy', slope_UCS)
+np.save('../npy_products/UCS_intercept_lv_band4_480.npy', intercept_UCS)
 
 #=========================================================================================================================================================================================================================================================================================================================================
 
@@ -266,8 +266,8 @@ plt.colorbar()
 
 #%%
 #save the pixel-wise slope and intercept values for HCS as .npy files
-#np.save('../npy_products/HCS_slope_lv.npy', slope_HCS)
-#np.save('../npy_products/HCS_intercept_lv.npy', intercept_HCS)
+np.save('../npy_products/HCS_slope_lv_band4_480.npy', slope_HCS)
+np.save('../npy_products/HCS_intercept_lv_band4_480.npy', intercept_HCS)
 
 #print(np.shape(app_rad_HCS_array)) #should be (6, 640, 48)
 
