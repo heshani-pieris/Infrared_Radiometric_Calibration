@@ -16,11 +16,11 @@ from cal_transfer_process.calculate_radiance import calculate_radiance
 
 def get_true_calrad(cal_imgs):
 
-    ucs_slopes = [np.load('../npy_products/UCS_slope_lv.npy'), np.load('../npy_products/UCS_slope_lv_band3.npy'), np.load('../npy_products/UCS_slope_lv_band2.npy'), np.load('../npy_products/UCS_slope_lv_band1.npy')]
-    hcs_slopes = [np.load('../npy_products/HCS_slope_lv.npy'), np.load('../npy_products/HCS_slope_lv_band3.npy'), np.load('../npy_products/HCS_slope_lv_band2.npy'), np.load('../npy_products/HCS_slope_lv_band1.npy')]
+    ucs_slopes = [np.load('../npy_products/UCS_slope_lv_band4_480.npy'), np.load('../npy_products/UCS_slope_lv_band3_480.npy'), np.load('../npy_products/UCS_slope_lv_band2_480.npy'), np.load('../npy_products/UCS_slope_lv_band1_480.npy')]
+    hcs_slopes = [np.load('../npy_products/HCS_slope_lv_band4_480.npy'), np.load('../npy_products/HCS_slope_lv_band3_480.npy'), np.load('../npy_products/HCS_slope_lv_band2_480.npy'), np.load('../npy_products/HCS_slope_lv_band1_480.npy')]
 
-    ucs_intercepts = [np.load('../npy_products/UCS_intercept_lv.npy'), np.load('../npy_products/UCS_intercept_lv_band3.npy'), np.load('../npy_products/UCS_intercept_lv_band2.npy'), np.load('../npy_products/UCS_intercept_lv_band1.npy')]
-    hcs_intercepts = [np.load('../npy_products/HCS_intercept_lv.npy'), np.load('../npy_products/HCS_intercept_lv_band3.npy'), np.load('../npy_products/HCS_intercept_lv_band2.npy'), np.load('../npy_products/HCS_intercept_lv_band1.npy')]
+    ucs_intercepts = [np.load('../npy_products/UCS_intercept_lv_band4_480.npy'), np.load('../npy_products/UCS_intercept_lv_band3_480.npy'), np.load('../npy_products/UCS_intercept_lv_band2_480.npy'), np.load('../npy_products/UCS_intercept_lv_band1_480.npy')]
+    hcs_intercepts = [np.load('../npy_products/HCS_intercept_lv_band4_480.npy'), np.load('../npy_products/HCS_intercept_lv_band3_480.npy'), np.load('../npy_products/HCS_intercept_lv_band2_480.npy'), np.load('../npy_products/HCS_intercept_lv_band1_480.npy')]
 
     lambda_ranges = [(9e-6, 1.5e-5), (7e-6, 8.6e-6), (6.8e-6, 8.2e-6), (6.5e-6, 8e-6)]  # Example wavelength ranges for each band
 
