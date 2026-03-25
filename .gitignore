@@ -2,6 +2,9 @@
 *.npy
 *.jpg
 *.zip
+*.fits
+*.xlsx
+*.npy
 .vscode/
 .venv/
 __pycache__/
