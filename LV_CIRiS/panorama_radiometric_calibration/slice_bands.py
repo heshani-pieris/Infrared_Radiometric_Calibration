@@ -3,7 +3,7 @@ def slice_bands(cal_imgs, sci_imgs):
 
     # Define band boundaries in one place
     # Format: (start, end)
-    BANDS = [(422, 470), (251, 422), (77, 251), (0, 77)]
+    BANDS = [(403, 481), (240, 403), (77, 240), (0, 77)]
     
     # inner function to slice and store images and metadata
     def get_slices(img_list):
