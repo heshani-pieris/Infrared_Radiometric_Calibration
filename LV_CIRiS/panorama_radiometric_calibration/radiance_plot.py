@@ -11,7 +11,16 @@ def plot_radiance(target_ids, final_radiance, band_idx):
 
     if band_idx == 0:
         # Define your real band boundaries
-        x_start, x_end = 422, 470
+        x_start, x_end = 403, 480
+
+    elif band_idx == 1:
+        x_start, x_end = 240, 403
+
+    elif band_idx == 2:
+        x_start, x_end = 77, 240
+
+    elif band_idx == 3:
+        x_start, x_end = 0, 77
 
     for i, (rad_data, img_id) in enumerate(to_plot_rad):
         ax = axes[i]
@@ -42,3 +51,6 @@ def plot_radiance(target_ids, final_radiance, band_idx):
     fig.colorbar(mesh, cax=cbar_ax, label='Radiance (W/m$^2$/sr)')
 
     plt.show()
+
+    #for rad_data, img_id in to_plot_rad:
+        #print(img_id, np.nanmax(rad_data), np.nanmean(rad_data))
