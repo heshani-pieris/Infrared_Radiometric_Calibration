@@ -1,12 +1,10 @@
-#this function converts science images to radiance using the gain and offset calculated previously
+#this function converts science images from DN to radiance
 #arguments:
-#- calsrc_radiance: a list of 4 lists (one for each band), where each inner list contains 
-# tuples of (radiance_array, cal_src, id, avg_temp) - the calibration imgs converted to true radiance
-#- sci_imgs: a list of 4 lists (one for each band), where each inner list contains 
-# tuples of (DN_array, id) - the science images sliced by band
-#- offsets: a list of 4 lists (one for each band), where each inner list contains 
-# tuples of (DN_array, id) - the closest offset to each science image
-#- gains: a list of 4 gain arrays (one for each band) 
+#- calsrc_radiance: list of calibration images converted to radiance (each science image has 
+#a corresponding cal image due to interpolation)
+#- sci_imgs: list of science images in DN
+#- offsets: list of calibration images in DN (results from interpolation)
+#- gains: list of gain values for each band (results from calculate_gain.py)
 
 def radiance_calibration(calsrc_radiance, sci_imgs, offsets, gains):
 
@@ -19,12 +17,17 @@ def radiance_calibration(calsrc_radiance, sci_imgs, offsets, gains):
         #dictionary where the key is the img id and the value is the true radiance of the cal source
         radiance_lookup = {item[2]: item[0] for item in calsrc_radiance[i]}
 
+        #dictionary where the key is the img id and the value is the DN array of the offset image
+        offset_dn_lookup = {item[2]: item[0] for item in offsets[i]}
+        
         for idx, sci in enumerate(sci_imgs[i]):
     
-            offset_id = offsets[i][idx][1] #closest_offset[band_idx][img_idx][1] is the id of the offset img matching index of sci img
-            offset_dn = offsets[i][idx][0] #closest_offset[band_idx][img_idx][0] is the DN array of the offset img matching index of sci img
-            offset_radiance = radiance_lookup.get(offset_id) #use the img id of the offset to get the corresponding offset radiance from dictionary
-            
+            img_id = sci[1]
+
+            #get the DN of the offset image matching the science image id
+            offset_dn = offset_dn_lookup.get(img_id) 
+            #get the radiance of the offset image matching the science image id
+            offset_radiance = radiance_lookup.get(img_id) 
                 
             science_rad = ((sci[0] - offset_dn) * gains[i]) + offset_radiance
     
