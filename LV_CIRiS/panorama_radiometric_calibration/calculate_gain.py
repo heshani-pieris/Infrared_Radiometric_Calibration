@@ -23,7 +23,7 @@ def calculate_gain(calsrc_radiance, cal_imgs):
         #find the index of the max avg temp directly
         max_idx, max_tuple = max(enumerate(calsrc_radiance[i]), key=lambda x: x[1][3])
         min_idx, min_tuple = min(enumerate(calsrc_radiance[i]), key=lambda x: x[1][3])
-
+        
         #pull radiance array from the radiance tuple
         max_rad = max_tuple[0]
         min_rad = min_tuple[0]
@@ -32,12 +32,13 @@ def calculate_gain(calsrc_radiance, cal_imgs):
         max_dn = cal_imgs[i][max_idx][0]
         min_dn = cal_imgs[i][min_idx][0]
         #print(max_dn.shape)
-        
+
         gain = (max_rad - min_rad) / (max_dn - min_dn)
 
-        #print(max_tuple[3], min_tuple[3])
-        #print(max_tuple[2], min_tuple[2])
-
+        print(max_tuple[3], min_tuple[3]) #avg temp
+        print(max_tuple[2], min_tuple[2]) #img id
+        
         gains.append(gain)
     
     return gains
+
