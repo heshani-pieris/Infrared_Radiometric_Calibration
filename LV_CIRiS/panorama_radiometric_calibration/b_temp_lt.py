@@ -31,8 +31,8 @@ def btemp_lt():
         read_filter_excel('../filter_functions', 'Band1_LV-CIRIS.xlsx', '14', 9)
     ]
 
-    #emissivity of HCS & UCS
-    emissivity = 0.9981
+    #emissivity of a blackbody
+    emissivity = 1
 
     #list to hold btemp LUT interpolator functions for each band
     rad_temp_interp_funcs = [[] for _ in range(4)]
@@ -47,7 +47,7 @@ def btemp_lt():
         #calculate the apparent radiance for the entire temperature range for band i
         apparent_rad = vec_calculate_rad(transmission_funcs[i], temp_array, lambda_ranges[i][0], lambda_ranges[i][1], emissivity)
 
-        interp_rad_temp = interp1d(apparent_rad, temp_array, bounds_error=False, fill_value=np.nan)
+        interp_rad_temp = interp1d(apparent_rad, temp_array, fill_value='extrapolate')
 
         rad_temp_interp_funcs[i] = interp_rad_temp
         
