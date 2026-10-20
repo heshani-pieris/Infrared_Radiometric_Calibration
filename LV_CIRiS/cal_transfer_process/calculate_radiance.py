@@ -14,7 +14,7 @@ import numpy as np
 from scipy.integrate import quad
 
 
-def calculate_radiance(spec_interp, temp, lambda1, lambda2, emissivity):
+def calculate_radiance(spec_interp, window_interp, temp, lambda1, lambda2, emissivity):
 
 
     def integral_func(wl, T):
@@ -28,7 +28,7 @@ def calculate_radiance(spec_interp, temp, lambda1, lambda2, emissivity):
         # Convert wl from meters → microns to match spec_interp
         wl_um = wl * 1e6
         
-        return planck * spec_interp(wl_um)
+        return planck * spec_interp(wl_um) * window_interp(wl_um)
     
 
     T = temp + 273.15 #convert from c to K

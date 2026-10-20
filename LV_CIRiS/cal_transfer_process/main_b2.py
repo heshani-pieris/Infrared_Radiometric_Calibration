@@ -3,14 +3,18 @@ import numpy as np
 import matplotlib.pyplot as plt
 from open_FITS_cube import open_FITS
 from read_filter_excel import read_filter_excel
+from ubol_window import read_ubol_window
 from calculate_radiance import calculate_radiance
 from get_DN_difference import get_DN_difference
 from find_true_radiance import find_true_radiance
+from plot_rad_signal_difference import plot_rad_signal_difference
+from plot_rad_vs_DN import plot_rad_vs_DN
 from num2array import convert2array
 from calibration_coefficients import find_coefficients
 
 
 #%%
+window_interp = read_ubol_window('../filter_functions', 'ubol_window_transmission.xlsx', 'Sheet1')
 spec_interp = read_filter_excel('../filter_functions', 'Band2_LV-CIRIS.xlsx', '24', 9)
 lambda1 = 6.8e-6 #m
 lambda2 = 8.2e-6 #m
@@ -25,37 +29,78 @@ image_array_hot = open_FITS('../fits_products', 'Hot_CIRIS_Cal_Transfer480.fits'
 #calculate the blackbody radiance of the NIST-traceable external source and the apparent radiances of the onboard sources
 #take the average of the center and side temperature readings of the onboard sources to calculate their apparent radiances
 
-lab1_rad_HCS_hot = calculate_radiance(spec_interp, 59.988, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T1 for HCS
+lab1_rad_HCS_hot = calculate_radiance(spec_interp, lambda x: 1, 59.988, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T1 for HCS
 
-onb1_rad_HCS_hota = calculate_radiance(spec_interp, np.mean([60.00857971783982, 59.99649461468448]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T1) 
-onb1_rad_HCS_hotb = calculate_radiance(spec_interp, np.mean([59.997986348122865, 59.90735494880546]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T1)
+onb1_rad_HCS_hota = calculate_radiance(spec_interp, window_interp, np.mean([60.00857971783982, 59.99649461468448]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T1) 
+onb1_rad_HCS_hotb = calculate_radiance(spec_interp, window_interp, np.mean([59.997986348122865, 59.90735494880546]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T1)
 onb1_rad_HCS_hot = (onb1_rad_HCS_hota + onb1_rad_HCS_hotb) / 2 #average apparent radiance of HCS images at T1
 
-lab2_rad_HCS_hot = calculate_radiance(spec_interp, 39.998, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T2 for HCS
+lab2_rad_HCS_hot = calculate_radiance(spec_interp, lambda x: 1, 39.998, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T2 for HCS
 
-onb2_rad_HCS_hota = calculate_radiance(spec_interp, np.mean([60.02635121803141, 59.98201563330045]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T2)
-onb2_rad_HCS_hotb = calculate_radiance(spec_interp, np.mean([59.998508798543696, 59.982395327669906]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T2)
+onb2_rad_HCS_hota = calculate_radiance(spec_interp, window_interp, np.mean([60.02635121803141, 59.98201563330045]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T2)
+onb2_rad_HCS_hotb = calculate_radiance(spec_interp, window_interp, np.mean([59.998508798543696, 59.982395327669906]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T2)
 onb2_rad_HCS_hot = (onb2_rad_HCS_hota + onb2_rad_HCS_hotb) / 2 #average apparent radiance of HCS images at T2
 
-lab1_rad_UCS_hot = calculate_radiance(spec_interp, 50.810, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T1 for UCS
+lab1_rad_UCS_hot = calculate_radiance(spec_interp, lambda x: 1, 50.810, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T1 for UCS
 
-onb1_rad_UCS_hota = calculate_radiance(spec_interp, np.mean([50.80577366504855, 50.85008570995146]), lambda1, lambda2, emissivity) #apparent radiance of UCS image before science (at T1)
-onb1_rad_UCS_hotb = calculate_radiance(spec_interp, np.mean([50.854114077669905, 50.803934395146]), lambda1, lambda2, emissivity) #apparent radiance of UCS image after science (at T1)
+onb1_rad_UCS_hota = calculate_radiance(spec_interp, window_interp, np.mean([50.80577366504855, 50.85008570995146]), lambda1, lambda2, emissivity) #apparent radiance of UCS image before science (at T1)
+onb1_rad_UCS_hotb = calculate_radiance(spec_interp, window_interp, np.mean([50.854114077669905, 50.803934395146]), lambda1, lambda2, emissivity) #apparent radiance of UCS image after science (at T1)
 onb1_rad_UCS_hot = (onb1_rad_UCS_hota + onb1_rad_UCS_hotb) / 2 #average apparent radiance of UCS images at T1
 
-lab2_rad_UCS_hot = calculate_radiance(spec_interp, 31.999, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T2 for UCS
+lab2_rad_UCS_hot = calculate_radiance(spec_interp, lambda x: 1, 31.999, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T2 for UCS
 
-onb2_rad_UCS_hota = calculate_radiance(spec_interp, np.mean([50.58066446569519, 50.62097260170006]), lambda1, lambda2, emissivity) #apparent radiance of UCS image before science (at T2)
-onb2_rad_UCS_hotb = calculate_radiance(spec_interp, np.mean([50.54795813106796, 50.59227017597088]), lambda1, lambda2, emissivity) #apparent radiance of UCS image after science (at T2)
+onb2_rad_UCS_hota = calculate_radiance(spec_interp, window_interp, np.mean([50.58066446569519, 50.62097260170006]), lambda1, lambda2, emissivity) #apparent radiance of UCS image before science (at T2)
+onb2_rad_UCS_hotb = calculate_radiance(spec_interp, window_interp, np.mean([50.54795813106796, 50.59227017597088]), lambda1, lambda2, emissivity) #apparent radiance of UCS image after science (at T2)
 onb2_rad_UCS_hot = (onb2_rad_UCS_hota + onb2_rad_UCS_hotb) / 2 #average apparent radiance of UCS images at T2
 
 
 # %%
 diff1_DN_HCS_hot, diff2_DN_HCS_hot, diff1_DN_UCS_hot, diff2_DN_UCS_hot = get_DN_difference(image_array_hot, 77, 240, 'hot') #DN differences for HCS and UCS at temps T1 and T2 for hot TVAC test
 
+diff1_rad_HCS_hot = onb1_rad_HCS_hot - lab1_rad_HCS_hot 
+diff2_rad_HCS_hot = onb2_rad_HCS_hot - lab2_rad_HCS_hot
+
+diff1_rad_UCS_hot = onb1_rad_UCS_hot - lab1_rad_UCS_hot
+diff2_rad_UCS_hot = onb2_rad_UCS_hot - lab2_rad_UCS_hot
+
+
+#%%
+HCS_transferred_diff = diff1_rad_HCS_hot - ((diff2_rad_HCS_hot - diff1_rad_HCS_hot) / (diff2_DN_HCS_hot - diff1_DN_HCS_hot)) * diff1_DN_HCS_hot
+UCS_transferred_diff = diff1_rad_UCS_hot - ((diff2_rad_UCS_hot - diff1_rad_UCS_hot) / (diff2_DN_UCS_hot - diff1_DN_UCS_hot)) * diff1_DN_UCS_hot
+
 
 # %%
 onb_rad_HCS_hot, onb_rad_UCS_hot = find_true_radiance('hot',diff1_DN_HCS_hot, diff2_DN_HCS_hot, lab1_rad_HCS_hot, lab2_rad_HCS_hot, diff1_DN_UCS_hot, diff2_DN_UCS_hot, lab1_rad_UCS_hot, lab2_rad_UCS_hot) #true radiance of onboard sources for hot TVAC test
+
+
+# %%
+plot_rad_signal_difference(diff1_DN_HCS_hot, diff2_DN_HCS_hot, 
+                               diff1_DN_UCS_hot, diff2_DN_UCS_hot, 
+                               diff1_rad_HCS_hot, diff2_rad_HCS_hot, 
+                               HCS_transferred_diff,
+                               diff1_rad_UCS_hot, diff2_rad_UCS_hot, 
+                               UCS_transferred_diff, 70, 90, 'Hot')
+
+
+#%%
+lab1_DN_HCS_hot = image_array_hot[2][:, 77:240] #science image DN for HCS at temp T1
+lab2_DN_HCS_hot = image_array_hot[12][:, 77:240] #science image DN for HCS at temp T2
+
+onb1_DN_HCS_hot = (image_array_hot[1][:, 77:240] + image_array_hot[4][:, 77:240]) / 2 #average of HCS image DN at temp T1 taken immediately before and after the science image
+onb2_DN_HCS_hot = (image_array_hot[11][:, 77:240] + image_array_hot[14][:, 77:240]) / 2 #average of HCS image DN at temp T2 taken immediately before and after the science image
+
+lab1_DN_UCS_hot = image_array_hot[7][:, 77:240] #science image DN for UCS at temp T1
+lab2_DN_UCS_hot = image_array_hot[17][:, 77:240] #science image DN for UCS at temp T2
+
+onb1_DN_UCS_hot = (image_array_hot[6][:, 77:240] + image_array_hot[9][:, 77:240]) / 2 #average of UCS image DN at temp T1 taken immediately before and after the science image
+onb2_DN_UCS_hot = (image_array_hot[16][:, 77:240] + image_array_hot[19][:, 77:240]) / 2 #average of UCS image DN at temp T2 taken immediately before and after the science image
+
+
+#%%
+plot_rad_vs_DN(lab1_DN_HCS_hot, lab2_DN_HCS_hot, onb1_DN_HCS_hot, onb2_DN_HCS_hot,
+                   lab1_rad_HCS_hot, lab2_rad_HCS_hot, onb_rad_HCS_hot,
+                   lab1_DN_UCS_hot, lab2_DN_UCS_hot, onb1_DN_UCS_hot, onb2_DN_UCS_hot,
+                   lab1_rad_UCS_hot, lab2_rad_UCS_hot, onb_rad_UCS_hot, 70, 90)
 
 # %%
 #print('True radiance of HCS hot source:', onb_rad_HCS_hot)
@@ -70,28 +115,28 @@ image_array_cold = open_FITS('../fits_products', 'Cold_CIRIS_Cal_Transfer480.fit
 #calculate the blackbody radiance of the NIST-traceable external source and the apparent radiances of the onboard sources
 #take the average of the center and side temperature readings of the onboard sources to calculate their apparent radiances
 
-lab1_rad_HCS_cold = calculate_radiance(spec_interp, -9.921, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T1 for HCS
+lab1_rad_HCS_cold = calculate_radiance(spec_interp, lambda x: 1, -9.921, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T1 for HCS
 
-onb1_rad_HCS_colda = calculate_radiance(spec_interp, np.mean([-9.913432312953539, -9.895989323546587]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T1)
-onb1_rad_HCS_coldb = calculate_radiance(spec_interp, np.mean([-9.90761798315122, -9.90761798315122]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T1)
+onb1_rad_HCS_colda = calculate_radiance(spec_interp, window_interp, np.mean([-9.913432312953539, -9.895989323546587]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T1)
+onb1_rad_HCS_coldb = calculate_radiance(spec_interp, window_interp, np.mean([-9.90761798315122, -9.90761798315122]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T1)
 onb1_rad_HCS_cold = (onb1_rad_HCS_colda + onb1_rad_HCS_coldb) / 2 #average apparent radiance of HCS images at T1
 
-lab2_rad_HCS_cold = calculate_radiance(spec_interp, 10.07, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T2 for HCS
+lab2_rad_HCS_cold = calculate_radiance(spec_interp, lambda x: 1, 10.07, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T2 for HCS
 
-onb2_rad_HCS_colda = calculate_radiance(spec_interp, np.mean([-9.912605504587155, -9.89322602168474]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T2)
-onb2_rad_HCS_coldb = calculate_radiance(spec_interp, np.mean([-9.899865543414798, -9.88629877387605]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T2)
+onb2_rad_HCS_colda = calculate_radiance(spec_interp, window_interp, np.mean([-9.912605504587155, -9.89322602168474]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T2)
+onb2_rad_HCS_coldb = calculate_radiance(spec_interp, window_interp, np.mean([-9.899865543414798, -9.88629877387605]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T2)
 onb2_rad_HCS_cold = (onb2_rad_HCS_colda + onb2_rad_HCS_coldb) / 2 #average apparent radiance of HCS images at T2
 
-lab1_rad_UCS_cold = calculate_radiance(spec_interp, -19.246, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T1 for UCS
+lab1_rad_UCS_cold = calculate_radiance(spec_interp, lambda x: 1, -19.246, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T1 for UCS
 
-onb1_rad_UCS_colda = calculate_radiance(spec_interp, np.mean([-19.291946284093754, -19.212483776795395]), lambda1, lambda2, emissivity) #apparent radiance of UCS image before science (at T1)
-onb1_rad_UCS_coldb = calculate_radiance(spec_interp, np.mean([-19.278134666666666, -19.198744999999995]), lambda1, lambda2, emissivity) #apparent radiance of UCS image after science (at T1)
+onb1_rad_UCS_colda = calculate_radiance(spec_interp, window_interp, np.mean([-19.291946284093754, -19.212483776795395]), lambda1, lambda2, emissivity) #apparent radiance of UCS image before science (at T1)
+onb1_rad_UCS_coldb = calculate_radiance(spec_interp, window_interp, np.mean([-19.278134666666666, -19.198744999999995]), lambda1, lambda2, emissivity) #apparent radiance of UCS image after science (at T1)
 onb1_rad_UCS_cold = (onb1_rad_UCS_colda + onb1_rad_UCS_coldb) / 2 #average apparent radiance of UCS images at T1
 
-lab2_rad_UCS_cold = calculate_radiance(spec_interp, 0.716, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T2 for UCS
+lab2_rad_UCS_cold = calculate_radiance(spec_interp, lambda x: 1, 0.716, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T2 for UCS
 
-onb2_rad_UCS_colda = calculate_radiance(spec_interp, np.mean([-19.21088140116764, -19.12948757297748]), lambda1, lambda2, emissivity) #apparent radiance of UCS image before science (at T2)
-onb2_rad_UCS_coldb = calculate_radiance(spec_interp, np.mean([-19.210545666861286, -19.127206939694716]), lambda1, lambda2, emissivity) #apparent radiance of UCS image after science (at T2)
+onb2_rad_UCS_colda = calculate_radiance(spec_interp, window_interp, np.mean([-19.21088140116764, -19.12948757297748]), lambda1, lambda2, emissivity) #apparent radiance of UCS image before science (at T2)
+onb2_rad_UCS_coldb = calculate_radiance(spec_interp, window_interp, np.mean([-19.210545666861286, -19.127206939694716]), lambda1, lambda2, emissivity) #apparent radiance of UCS image after science (at T2)
 onb2_rad_UCS_cold = (onb2_rad_UCS_colda + onb2_rad_UCS_coldb) / 2 #average apparent radiance of UCS images at T2
 
 
@@ -99,9 +144,50 @@ onb2_rad_UCS_cold = (onb2_rad_UCS_colda + onb2_rad_UCS_coldb) / 2 #average appar
 # %%
 diff1_DN_UCS_cold, diff2_DN_UCS_cold, diff1_DN_HCS_cold, diff2_DN_HCS_cold = get_DN_difference(image_array_cold, 77, 240, 'cold') #DN differences for HCS and UCS at temps T1 and T2 for cold TVAC test
 
+diff1_rad_HCS_cold = onb1_rad_HCS_cold - lab1_rad_HCS_cold 
+diff2_rad_HCS_cold = onb2_rad_HCS_cold - lab2_rad_HCS_cold
+
+diff1_rad_UCS_cold = onb1_rad_UCS_cold - lab1_rad_UCS_cold
+diff2_rad_UCS_cold = onb2_rad_UCS_cold - lab2_rad_UCS_cold
+
+
+#%%
+HCS_transferred_diff = diff1_rad_HCS_cold - ((diff2_rad_HCS_cold - diff1_rad_HCS_cold) / (diff2_DN_HCS_cold - diff1_DN_HCS_cold)) * diff1_DN_HCS_cold
+UCS_transferred_diff = diff1_rad_UCS_cold - ((diff2_rad_UCS_cold - diff1_rad_UCS_cold) / (diff2_DN_UCS_cold - diff1_DN_UCS_cold)) * diff1_DN_UCS_cold
+
 
 # %%
 onb_rad_UCS_cold, onb_rad_HCS_cold = find_true_radiance('cold', diff1_DN_UCS_cold, diff2_DN_UCS_cold, lab1_rad_UCS_cold, lab2_rad_UCS_cold, diff1_DN_HCS_cold, diff2_DN_HCS_cold, lab1_rad_HCS_cold, lab2_rad_HCS_cold) #true radiance of onboard sources for cold TVAC test
+
+
+# %%
+plot_rad_signal_difference(diff1_DN_HCS_cold, diff2_DN_HCS_cold, 
+                               diff1_DN_UCS_cold, diff2_DN_UCS_cold, 
+                               diff1_rad_HCS_cold, diff2_rad_HCS_cold, 
+                               HCS_transferred_diff,
+                               diff1_rad_UCS_cold, diff2_rad_UCS_cold, 
+                               UCS_transferred_diff, 70, 90, 'Cold')
+
+
+#%%
+lab1_DN_HCS_cold = image_array_cold[7][:, 77:240] #science image DN for HCS at temp T1
+lab2_DN_HCS_cold = image_array_cold[17][:, 77:240] #science image DN for HCS at temp T2
+
+onb1_DN_HCS_cold = (image_array_cold[6][:, 77:240] + image_array_cold[9][:, 77:240]) / 2 #average of HCS image DN at temp T1 taken immediately before and after the science image
+onb2_DN_HCS_cold = (image_array_cold[16][:, 77:240] + image_array_cold[19][:, 77:240]) / 2 #average of HCS image DN at temp T2 taken immediately before and after the science image
+
+lab1_DN_UCS_cold = image_array_cold[2][:, 77:240] #science image DN for UCS at temp T1
+lab2_DN_UCS_cold = image_array_cold[12][:, 77:240] #science image DN for UCS at temp T2
+
+onb1_DN_UCS_cold = (image_array_cold[1][:, 77:240] + image_array_cold[4][:, 77:240]) / 2 #average of UCS image DN at temp T1 taken immediately before and after the science image
+onb2_DN_UCS_cold = (image_array_cold[11][:, 77:240] + image_array_cold[14][:, 77:240]) / 2 #average of UCS image DN at temp T2 taken immediately before and after the science image
+
+
+#%%
+plot_rad_vs_DN(lab1_DN_HCS_cold, lab2_DN_HCS_cold, onb1_DN_HCS_cold, onb2_DN_HCS_cold,
+                   lab1_rad_HCS_cold, lab2_rad_HCS_cold, onb_rad_HCS_cold,
+                   lab1_DN_UCS_cold, lab2_DN_UCS_cold, onb1_DN_UCS_cold, onb2_DN_UCS_cold,
+                   lab1_rad_UCS_cold, lab2_rad_UCS_cold, onb_rad_UCS_cold, 70, 90)
 
 # %%
 #print('True radiance of UCS cold source:', onb_rad_UCS_cold)
@@ -116,37 +202,78 @@ image_array_amb = open_FITS('../fits_products', 'Ambient_CIRIS_Cal_Transfer480.f
 #calculate the blackbody radiance of the NIST-traceable external source and the apparent radiances of the onboard sources
 #take the average of the center and side temperature readings of the onboard sources to calculate their apparent radiances
 
-lab1_rad_HCS_amb = calculate_radiance(spec_interp, 15.000, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T1 for HCS
+lab1_rad_HCS_amb = calculate_radiance(spec_interp, lambda x: 1, 15.000, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T1 for HCS
 
-onb1_rad_HCS_amba = calculate_radiance(spec_interp, np.mean([34.98509479751252, 34.9589143788867]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T1)
-onb1_rad_HCS_ambb = calculate_radiance(spec_interp, np.mean([35.0139306029579, 35.0106339576856]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T1)
+onb1_rad_HCS_amba = calculate_radiance(spec_interp, window_interp, np.mean([34.98509479751252, 34.9589143788867]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T1)
+onb1_rad_HCS_ambb = calculate_radiance(spec_interp, window_interp, np.mean([35.0139306029579, 35.0106339576856]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T1)
 onb1_rad_HCS_amb = (onb1_rad_HCS_amba + onb1_rad_HCS_ambb) / 2 #average apparent radiance of HCS images at T1
 
-lab2_rad_HCS_amb = calculate_radiance(spec_interp, 34.981, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T2 for HCS 
+lab2_rad_HCS_amb = calculate_radiance(spec_interp, lambda x: 1, 34.981, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T2 for HCS
 
-onb2_rad_HCS_amba = calculate_radiance(spec_interp, np.mean([34.98308091915669, 34.97301152737754]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T2)
-onb2_rad_HCS_ambb = calculate_radiance(spec_interp, np.mean([34.97905316244503, 34.96898377066587]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T2)
+onb2_rad_HCS_amba = calculate_radiance(spec_interp, window_interp, np.mean([34.98308091915669, 34.97301152737754]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T2)
+onb2_rad_HCS_ambb = calculate_radiance(spec_interp, window_interp, np.mean([34.97905316244503, 34.96898377066587]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T2)
 onb2_rad_HCS_amb = (onb2_rad_HCS_amba + onb2_rad_HCS_ambb) / 2 #average apparent radiance of HCS images at T2
 
-lab1_rad_UCS_amb = calculate_radiance(spec_interp, 15.002, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T1 for UCS
+lab1_rad_UCS_amb = calculate_radiance(spec_interp, lambda x: 1, 15.002, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T1 for UCS
 
-onb1_rad_UCS_amba = calculate_radiance(spec_interp, np.mean([26.504603355348067, 26.546936536855696]), lambda1, lambda2, emissivity) #apparent radiance of UCS image before science (at T1)
-onb1_rad_UCS_ambb = calculate_radiance(spec_interp, np.mean([26.478472622478392, 26.522775502464924]), lambda1, lambda2, emissivity) #apparent radiance of UCS image after science (at T1)
+onb1_rad_UCS_amba = calculate_radiance(spec_interp, window_interp, np.mean([26.504603355348067, 26.546936536855696]), lambda1, lambda2, emissivity) #apparent radiance of UCS image before science (at T1)
+onb1_rad_UCS_ambb = calculate_radiance(spec_interp, window_interp, np.mean([26.478472622478392, 26.522775502464924]), lambda1, lambda2, emissivity) #apparent radiance of UCS image after science (at T1)
 onb1_rad_UCS_amb = (onb1_rad_UCS_amba + onb1_rad_UCS_ambb) / 2 #average apparent radiance of UCS images at T1
 
-lab2_rad_UCS_amb = calculate_radiance(spec_interp, 26.487, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T2 for UCS
+lab2_rad_UCS_amb = calculate_radiance(spec_interp, lambda x: 1, 26.487, lambda1, lambda2, emissivity) #blackbody radiance of external source at LEIF temp T2 for UCS
 
-onb2_rad_UCS_amba = calculate_radiance(spec_interp, np.mean([26.528819581374194, 26.57312490520249]), lambda1, lambda2, emissivity) #apparent radiance of UCS image before science (at T2)
-onb2_rad_UCS_ambb = calculate_radiance(spec_interp, np.mean([26.526807841055586, 26.571109805111107]), lambda1, lambda2, emissivity) #apparent radiance of UCS image after science (at T2)
+onb2_rad_UCS_amba = calculate_radiance(spec_interp, window_interp, np.mean([26.528819581374194, 26.57312490520249]), lambda1, lambda2, emissivity) #apparent radiance of UCS image before science (at T2)
+onb2_rad_UCS_ambb = calculate_radiance(spec_interp, window_interp, np.mean([26.526807841055586, 26.571109805111107]), lambda1, lambda2, emissivity) #apparent radiance of UCS image after science (at T2)
 onb2_rad_UCS_amb = (onb2_rad_UCS_amba + onb2_rad_UCS_ambb) / 2 #average apparent radiance of UCS images at T2
 
 
 #%%
 diff1_DN_UCS_amb, diff2_DN_UCS_amb, diff1_DN_HCS_amb, diff2_DN_HCS_amb = get_DN_difference(image_array_amb, 77, 240, 'ambient') #DN differences for HCS and UCS at temps T1 and T2 for hot TVAC test
 
+diff1_rad_HCS_amb = onb1_rad_HCS_amb - lab1_rad_HCS_amb 
+diff2_rad_HCS_amb = onb2_rad_HCS_amb - lab2_rad_HCS_amb
+
+diff1_rad_UCS_amb = onb1_rad_UCS_amb - lab1_rad_UCS_amb
+diff2_rad_UCS_amb = onb2_rad_UCS_amb - lab2_rad_UCS_amb
+
+
+#%%
+HCS_transferred_diff = diff1_rad_HCS_amb - ((diff2_rad_HCS_amb - diff1_rad_HCS_amb) / (diff2_DN_HCS_amb - diff1_DN_HCS_amb)) * diff1_DN_HCS_amb
+UCS_transferred_diff = diff1_rad_UCS_amb - ((diff2_rad_UCS_amb - diff1_rad_UCS_amb) / (diff2_DN_UCS_amb - diff1_DN_UCS_amb)) * diff1_DN_UCS_amb
+
 
 # %%
 onb_rad_UCS_amb, onb_rad_HCS_amb = find_true_radiance('ambient', diff1_DN_UCS_amb, diff2_DN_UCS_amb, lab1_rad_UCS_amb, lab2_rad_UCS_amb, diff1_DN_HCS_amb, diff2_DN_HCS_amb, lab1_rad_HCS_amb, lab2_rad_HCS_amb) #true radiance of onboard sources for cold TVAC test
+
+
+# %%
+plot_rad_signal_difference(diff1_DN_HCS_amb, diff2_DN_HCS_amb, 
+                               diff1_DN_UCS_amb, diff2_DN_UCS_amb, 
+                               diff1_rad_HCS_amb, diff2_rad_HCS_amb, 
+                               HCS_transferred_diff,
+                               diff1_rad_UCS_amb, diff2_rad_UCS_amb, 
+                               UCS_transferred_diff, 70, 90, 'Ambient')
+
+
+#%%
+lab1_DN_HCS_amb = image_array_amb[7][:, 77:240] #science image DN for HCS at temp T1
+lab2_DN_HCS_amb = image_array_amb[17][:, 77:240] #science image DN for HCS at temp T2
+
+onb1_DN_HCS_amb = (image_array_amb[6][:, 77:240] + image_array_amb[9][:, 77:240]) / 2 #average of HCS image DN at temp T1 taken immediately before and after the science image
+onb2_DN_HCS_amb = (image_array_amb[16][:, 77:240] + image_array_amb[19][:, 77:240]) / 2 #average of HCS image DN at temp T2 taken immediately before and after the science image
+
+lab1_DN_UCS_amb = image_array_amb[2][:, 77:240] #science image DN for UCS at temp T1
+lab2_DN_UCS_amb = image_array_amb[12][:, 77:240] #science image DN for UCS at temp T2
+
+onb1_DN_UCS_amb = (image_array_amb[1][:, 77:240] + image_array_amb[4][:, 77:240]) / 2 #average of UCS image DN at temp T1 taken immediately before and after the science image
+onb2_DN_UCS_amb = (image_array_amb[11][:, 77:240] + image_array_amb[14][:, 77:240]) / 2 #average of UCS image DN at temp T2 taken immediately before and after the science image
+
+
+#%%
+plot_rad_vs_DN(lab1_DN_HCS_amb, lab2_DN_HCS_amb, onb1_DN_HCS_amb, onb2_DN_HCS_amb,
+                   lab1_rad_HCS_amb, lab2_rad_HCS_amb, onb_rad_HCS_amb,
+                   lab1_DN_UCS_amb, lab2_DN_UCS_amb, onb1_DN_UCS_amb, onb2_DN_UCS_amb,
+                   lab1_rad_UCS_amb, lab2_rad_UCS_amb, onb_rad_UCS_amb, 70, 90)
 
 
 # %%
@@ -161,26 +288,131 @@ image_array_ramp = open_FITS('../fits_products', 'RampToAmbient_CIRIS_Cal_Transf
 # %%
 #take the average of the two leif temps and get the radiance of the NIST standard
 #blackbodies
-lab1_rad_HCS_ramp = calculate_radiance(spec_interp, 15.06, lambda1, lambda2, emissivity)
+lab1_rad_HCS_ramp = calculate_radiance(spec_interp, lambda x: 1, 15.06, lambda1, lambda2, emissivity)
 
-onb1_rad_HCS_rampa = calculate_radiance(spec_interp,np.mean([15.047672656419131, 15.065169950205679]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T1)
-onb1_rad_HCS_rampb = calculate_radiance(spec_interp,np.mean([15.078778956484093, 15.072946525221916]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T1)
+onb1_rad_HCS_rampa = calculate_radiance(spec_interp, window_interp, np.mean([15.047672656419131, 15.065169950205679]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T1)
+onb1_rad_HCS_rampb = calculate_radiance(spec_interp, window_interp, np.mean([15.078778956484093, 15.072946525221916]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T1)
 onb1_rad_HCS_ramp = (onb1_rad_HCS_rampa + onb1_rad_HCS_rampb) / 2 #average apparent radiance of HCS images at T1
 
-lab2_rad_HCS_ramp = calculate_radiance(spec_interp, 35.07, lambda1, lambda2, emissivity)
+lab2_rad_HCS_ramp = calculate_radiance(spec_interp, lambda x: 1, 35.07, lambda1, lambda2, emissivity)
 
-onb2_rad_HCS_rampa = calculate_radiance(spec_interp,np.mean([15.091766998700741, 15.08982243395409]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T2)
-onb2_rad_HCS_rampb = calculate_radiance(spec_interp,np.mean([15.128723011825969, 15.124825865248994]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T2)
+onb2_rad_HCS_rampa = calculate_radiance(spec_interp, window_interp, np.mean([15.091766998700741, 15.08982243395409]), lambda1, lambda2, emissivity) #apparent radiance of HCS image before science (at T2)
+onb2_rad_HCS_rampb = calculate_radiance(spec_interp, window_interp, np.mean([15.128723011825969, 15.124825865248994]), lambda1, lambda2, emissivity) #apparent radiance of HCS image after science (at T2)
 onb2_rad_HCS_ramp = (onb2_rad_HCS_rampa + onb2_rad_HCS_rampb) / 2 #average apparent radiance of HCS images at T2
 
 
 #%%
 diff1_DN_HCS_ramp, diff2_DN_HCS_ramp, = get_DN_difference(image_array_ramp, 77, 240, 'ramp') #DN differences for HCS at temps T1 and T2 for ramp TVAC test
 
+diff1_rad_HCS_ramp = onb1_rad_HCS_ramp - lab1_rad_HCS_ramp
+diff2_rad_HCS_ramp = onb2_rad_HCS_ramp - lab2_rad_HCS_ramp
+
+
+#%%
+HCS_transferred_diff = diff1_rad_HCS_ramp - ((diff2_rad_HCS_ramp - diff1_rad_HCS_ramp) / (diff2_DN_HCS_ramp - diff1_DN_HCS_ramp)) * diff1_DN_HCS_ramp
+
 
 # %%
 onb_rad_HCS_ramp = find_true_radiance('Ramp', diff1_DN_HCS_ramp, diff2_DN_HCS_ramp, lab1_rad_HCS_ramp, lab2_rad_HCS_ramp, np.nan, np.nan, np.nan, np.nan) #true radiance of HCS for ramp TVAC test
 
+
+# %%
+x_DN_HCS = np.array([
+        np.mean(diff1_DN_HCS_ramp[300:340, 70:90]), 
+        np.mean(diff2_DN_HCS_ramp[300:340, 70:90]),
+        0
+    ]) 
+
+y_rad_HCS = np.array([
+    diff1_rad_HCS_ramp, 
+    diff2_rad_HCS_ramp,
+    np.mean(HCS_transferred_diff[300:340, 70:90])
+])
+
+nist_indices = [0, 1]
+cal_indices = [2]
+
+slope_HCS, intercept_HCS = np.polyfit(x_DN_HCS[nist_indices], y_rad_HCS[nist_indices], 1)
+print('HCS slope = {}, HCS intercept = {}'.format(slope_HCS, intercept_HCS))
+
+x_fit_HCS = np.linspace(-50, 50, 10)
+
+y_fit_HCS = slope_HCS * x_fit_HCS + intercept_HCS
+
+plt.figure(figsize=(8, 6))
+
+# Plot NIST points
+plt.scatter(x_DN_HCS[nist_indices], y_rad_HCS[nist_indices], color='blue', marker='o', s=100, label='HCS Calibration Transfer')
+plt.scatter(x_DN_HCS[cal_indices], y_rad_HCS[cal_indices], color='red', marker='^', s=100, label='HCS Transferred Radiance')
+
+plt.plot(x_fit_HCS, y_fit_HCS, 'k--', label='HCS Cal Transfer')
+
+plt.title('HCS & UCS Calibration Transfer from Ramp-to-Ambient TVAC Test')
+plt.ylabel('Radiance Difference (W m$^{-2}$ sr$^{-1}$)', fontsize=13)
+plt.xlabel('Signal Difference (DN)', fontsize=13)
+plt.legend()
+
+plt.show()
+
+
+#%%
+lab1_DN_HCS_ramp = image_array_ramp[2][:, 77:240] #science image DN for HCS at temp T1
+lab2_DN_HCS_ramp = image_array_ramp[7][:, 77:240] #science image DN for HCS at temp T2
+
+onb1_DN_HCS_ramp = (image_array_ramp[1][:, 77:240] + image_array_ramp[4][:, 77:240]) / 2 #average of HCS image DN at temp T1 taken immediately before and after the science image
+onb2_DN_HCS_ramp = (image_array_ramp[6][:, 77:240] + image_array_ramp[9][:, 77:240]) / 2 #average of HCS image DN at temp T2 taken immediately before and after the science image
+
+
+#%%
+x_DN_HCS = np.array([
+    np.mean(lab1_DN_HCS_ramp[300:340, 70:90]), 
+    np.mean(lab2_DN_HCS_ramp[300:340, 70:90]), 
+    np.mean(onb1_DN_HCS_ramp[300:340, 70:90]), 
+    np.mean(onb2_DN_HCS_ramp[300:340, 70:90])
+]) 
+
+y_rad_HCS = np.array([
+    lab1_rad_HCS_ramp, 
+    lab2_rad_HCS_ramp, 
+    np.mean(onb_rad_HCS_ramp[300:340, 70:90]), 
+    np.mean(onb_rad_HCS_ramp[300:340, 70:90])
+])
+
+# Fit line through first two points only (NIST)
+nist_indices = [0, 1]
+cal_indices = [2, 3]
+
+slope_HCS, intercept_HCS = np.polyfit(x_DN_HCS[nist_indices], y_rad_HCS[nist_indices], 1)
+print('HCS slope = {}, HCS intercept = {}'.format(slope_HCS, intercept_HCS))
+
+# Generate fit line for visualization
+x_fit_HCS = np.linspace(32000, 32900, 100)
+y_fit_HCS = slope_HCS * x_fit_HCS + intercept_HCS
+
+# Create figure
+plt.figure(figsize=(8, 6))
+
+# Plot NIST points
+plt.scatter(x_DN_HCS[nist_indices], y_rad_HCS[nist_indices], color='blue', marker='o', s=100, label='External Blackbody for HCS')
+
+# Plot UCS points
+plt.scatter(x_DN_HCS[cal_indices], y_rad_HCS[cal_indices], color='red', marker='^', s=100, label='HCS Transferred Radiance')
+
+# Plot fitted line
+plt.plot(x_fit_HCS, y_fit_HCS, 'k--', label='HCS Cal Transfer')
+
+# Axis labels
+plt.xlabel('DN', fontsize=13)
+plt.ylabel('Radiance (W m$^{-2}$ sr$^{-1}$)', fontsize=13)
+
+# Legend
+plt.legend()
+
+# Grid
+#plt.grid(True, linestyle='--', alpha=0.5)
+
+plt.tight_layout()
+plt.show()
 #print(np.shape(onb_rad_HCS_ramp))
 # %%
 #print('True radiance of HCS ramp source:', onb_rad_HCS_ramp)
