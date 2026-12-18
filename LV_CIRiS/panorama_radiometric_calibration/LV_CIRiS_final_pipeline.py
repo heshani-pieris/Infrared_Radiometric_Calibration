@@ -33,7 +33,7 @@ from slice_bands import slice_bands
 from average_sci_imgs import average_sci_imgs
 from offset_interpolation import offset_interpolation
 from get_true_calrad import get_true_calrad
-from lv_ciris_config import BANDS
+from lv_ciris_config import BANDS, CAL_EMISSIVITY
 from calculate_gain import calculate_gain
 from calibrated_radiance import calibrated_radiance 
 from emitted_air_radiance import emitted_air_radiance
@@ -134,7 +134,7 @@ gain = [gain_full[..., c0:c1] for c0, c1 in BANDS]
 #**for TVAC or lunar panoramas, calculate the gain using the first two calibration images of the sequence**
 #gain = calculate_gain(sliced_cal_imgs, wl_um, filt,
 #                ucs_slopemaps, ucs_intcptmaps, hcs_slopemaps, hcs_intcptmaps,
-#               emissivity=0.9981)
+#               emissivity=CAL_EMISSIVITY)
 
 
 #%%
