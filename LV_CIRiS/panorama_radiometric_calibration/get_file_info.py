@@ -7,7 +7,17 @@ import numpy as np
 from itertools import groupby
 from matplotlib import pyplot as plt
 
+SOURCE_NAMES = {0: "science", 1: "UCS", 2: "HCS", 3: "zenith"}
+
 def get_image_info(hdul):
+
+    """
+    Read every image HDU, print the run length of each source in sequence
+    order, and plot source vs. image ID.
+
+    Returns a list of (image, source_id, image_id) tuples, with images
+    transposed (filters vertical) and converted to float32.
+    """
 
     all_images=[]
     prev_img_id = None
@@ -23,10 +33,6 @@ def get_image_info(hdul):
             continue
 
         #band_id specifies which source you are looking at
-        #0./0x0  - IR science port
-        #1./0x1  - IR unheated cal
-        #2./0x2  - IR heated cal
-        #3./0x3  - IR sky view cal
         cal_src = header.get('BAND_ID')
         img_id = header.get('IMG_NUM')
 
@@ -42,7 +48,7 @@ def get_image_info(hdul):
     img_src = [img[1] for img in all_images]   
 
     #this prints out the image source and the number of consecutive images of that source in the sequence
-    runs = [(val, len(list(grp))) for val, grp in groupby(img_src)]
+    runs = [(SOURCE_NAMES.get(val, val), len(list(grp))) for val, grp in groupby(img_src)]    
     print(runs)
 
     plt.figure(figsize=(20, 6))
@@ -51,5 +57,4 @@ def get_image_info(hdul):
     plt.ylabel('Source')
     plt.show()
 
-    
-
+    return all_images
