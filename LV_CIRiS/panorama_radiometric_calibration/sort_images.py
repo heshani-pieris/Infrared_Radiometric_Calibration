@@ -2,7 +2,27 @@
 
 import numpy as np
 
+SPACE_TEMP_C = -270.45   # 2.7 K; assigned to  BAND ID 3 (space view) images
+
 def sort_images(hdul):
+
+    """
+    Source (BAND_ID): 0 = science, 1 = UCS (unheated cal),
+                      2 = HCS (heated cal), 3 = space view (sky view cal)
+
+    Images are transposed (filters vertical) and converted to float32 so
+    later subtractions don't wrap around with unsigned-integer DN.
+    Consecutive HDUs with a repeated IMG_NUM (seen in some FITS files) are
+    skipped.
+
+    BAND ID 3 images are given a temperature of 2.7 K. This is valid for
+    space views only, not for ambient zenith views.
+
+    Returns
+    -------
+    calibration_images : list of (image, cal_src, image_id, temp_a, temp_b)
+    science_images     : list of (image, image_id)
+    """
 
     calibration_images = []
     science_images = []
@@ -19,10 +39,6 @@ def sort_images(hdul):
             continue
 
         #band_id specifies which source you are looking at
-        #0./0x0  - IR science port
-        #1./0x1  - IR unheated cal
-        #2./0x2  - IR heated cal
-        #3./0x3  - IR sky view cal
         cal_src = header.get('BAND_ID')
         img_id = header.get('IMG_NUM')
 
@@ -35,7 +51,6 @@ def sort_images(hdul):
         if cal_src == 1:
 
             #UCS Temps
-            #transpose data to get filters in vertical orientation and convert to float32 to avoid sign issues
             t1, t2 = header.get('HIERARCH TEMPCHAN_2'), header.get('HIERARCH TEMPCHAN_12')
             calibration_images.append(((data.T).astype(np.float32), cal_src, img_id, t1, t2))
 
@@ -47,8 +62,7 @@ def sort_images(hdul):
 
         elif cal_src == 3:
 
-            #hard code 2.7 K / -270.45 C for deep space temp
-            calibration_images.append(((data.T).astype(np.float32), cal_src, img_id, -270.45, -270.45))
+            calibration_images.append(((data.T).astype(np.float32), cal_src, img_id, SPACE_TEMP_C, SPACE_TEMP_C))
 
         elif cal_src == 0:
             science_images.append(((data.T).astype(np.float32), img_id))
