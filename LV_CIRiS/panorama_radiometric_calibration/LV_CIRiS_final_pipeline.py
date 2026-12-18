@@ -33,6 +33,7 @@ from slice_bands import slice_bands
 from average_sci_imgs import average_sci_imgs
 from offset_interpolation import offset_interpolation
 from get_true_calrad import get_true_calrad
+from lv_ciris_config import BANDS
 from calculate_gain import calculate_gain
 from calibrated_radiance import calibrated_radiance 
 from emitted_air_radiance import emitted_air_radiance
@@ -116,7 +117,7 @@ avg_sci_imgs = average_sci_imgs(sliced_sci_imgs, 2)
 
 #%%
 #interpolate between UCS images to find corresponding offset images for each science image
-all_offsets = offset_interpolation(sliced_cal_imgs, avg_sci_imgs)
+all_offsets = offset_interpolation(sliced_cal_imgs, avg_sci_imgs, plot=True)
 
 
 #%%
@@ -126,9 +127,6 @@ cal_radiance_img = get_true_calrad(all_offsets, wl_um, filt, ucs_slopemaps, hcs_
 
 #%%
 #**for ambient/lab panoramas, the gain is imported from TVAC data** 
-#column ranges for detector filters 1-4
-BANDS = [(0, 77), (77, 240), (240, 403), (403, 480)]
-
 #import the file that uses 2025 TVAC data to calculate the gain using LEIF images in the UCS blocks
 gain_full = np.load(lv_ciris / 'npy_products' / 'gain_allpos_UCSLeif_0intcpt_NO_v1.npy')
 gain = [gain_full[..., c0:c1] for c0, c1 in BANDS]
