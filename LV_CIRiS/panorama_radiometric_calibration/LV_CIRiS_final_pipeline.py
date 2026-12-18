@@ -44,30 +44,30 @@ from plot_panorama import plot_panorama
 
 #%%
 #load UCS and HCS calibration transfer slopes and intercepts for each band
-ucs_slopemaps = [np.load('../npy_products/UCS_slope_lv_band1_480_trapz.npy'),
-                 np.load('../npy_products/UCS_slope_lv_band2_480_trapz.npy'), 
-                 np.load('../npy_products/UCS_slope_lv_band3_480_trapz.npy'),
-                 np.load('../npy_products/UCS_slope_lv_band4_480_trapz.npy')]
+ucs_slopemaps = [np.load(lv_ciris / 'npy_products' / 'UCS_slope_lv_band1_480_trapz.npy'),
+                 np.load(lv_ciris / 'npy_products' / 'UCS_slope_lv_band2_480_trapz.npy'), 
+                 np.load(lv_ciris / 'npy_products' / 'UCS_slope_lv_band3_480_trapz.npy'),
+                 np.load(lv_ciris / 'npy_products' / 'UCS_slope_lv_band4_480_trapz.npy')]
 
-hcs_slopemaps = [np.load('../npy_products/HCS_slope_lv_band1_480_trapz.npy'), 
-                 np.load('../npy_products/HCS_slope_lv_band2_480_trapz.npy'), 
-                 np.load('../npy_products/HCS_slope_lv_band3_480_trapz.npy'), 
-                 np.load('../npy_products/HCS_slope_lv_band4_480_trapz.npy')]
+hcs_slopemaps = [np.load(lv_ciris / 'npy_products' / 'HCS_slope_lv_band1_480_trapz.npy'), 
+                 np.load(lv_ciris / 'npy_products' / 'HCS_slope_lv_band2_480_trapz.npy'), 
+                 np.load(lv_ciris / 'npy_products' / 'HCS_slope_lv_band3_480_trapz.npy'), 
+                 np.load(lv_ciris / 'npy_products' / 'HCS_slope_lv_band4_480_trapz.npy')]
 
-ucs_intcptmaps = [np.load('../npy_products/UCS_intercept_lv_band1_480_trapz.npy'), 
-                  np.load('../npy_products/UCS_intercept_lv_band2_480_trapz.npy'), 
-                  np.load('../npy_products/UCS_intercept_lv_band3_480_trapz.npy'), 
-                  np.load('../npy_products/UCS_intercept_lv_band4_480_trapz.npy')]
+ucs_intcptmaps = [np.load(lv_ciris / 'npy_products' / 'UCS_intercept_lv_band1_480_trapz.npy'), 
+                  np.load(lv_ciris / 'npy_products' / 'UCS_intercept_lv_band2_480_trapz.npy'), 
+                  np.load(lv_ciris / 'npy_products' / 'UCS_intercept_lv_band3_480_trapz.npy'), 
+                  np.load(lv_ciris / 'npy_products' / 'UCS_intercept_lv_band4_480_trapz.npy')]
 
-hcs_intcptmaps = [np.load('../npy_products/HCS_intercept_lv_band1_480_trapz.npy'), 
-                  np.load('../npy_products/HCS_intercept_lv_band2_480_trapz.npy'), 
-                  np.load('../npy_products/HCS_intercept_lv_band3_480_trapz.npy'), 
-                  np.load('../npy_products/HCS_intercept_lv_band4_480_trapz.npy')]
+hcs_intcptmaps = [np.load(lv_ciris / 'npy_products' / 'HCS_intercept_lv_band1_480_trapz.npy'), 
+                  np.load(lv_ciris / 'npy_products' / 'HCS_intercept_lv_band2_480_trapz.npy'), 
+                  np.load(lv_ciris / 'npy_products' / 'HCS_intercept_lv_band3_480_trapz.npy'), 
+                  np.load(lv_ciris / 'npy_products' / 'HCS_intercept_lv_band4_480_trapz.npy')]
 
 
 #%%
 #load filter functions of the four bands 
-fdir = '../filter_functions'
+fdir = lv_ciris / 'filter_functions'
 
 results = [
     read_filter_excel(fdir, 'Band1_LV-CIRIS.xlsx', '14', 9),
@@ -85,13 +85,13 @@ wl_um[3], filt[3] = wl_um[3][keep], filt[3][keep]
 
 #%%
 #load the air transmission data for attenuation between source and detector **ONLY for ambient datasets**
-air_tau, air_wl_um = read_airtrans_csv('../csv_products/horizontal_transmission_3m_1655m.csv')
+air_tau, air_wl_um = read_airtrans_csv(lv_ciris / 'csv_products' / 'horizontal_transmission_3m_1655m.csv')
 
 
 #%%
 #open fits file containing image and housekeeping data
 #this specific fits file contains four panoramas together, the range selects the 70C blackbody one
-hdul = fits.open('../fits_products/50_80pans_datacampaign.fits')[118:272]
+hdul = fits.open(lv_ciris / 'fits_products' / '50_80pans_datacampaign.fits')[118:272]
 
 #run this to get an idea of the structure of the panorama sequence and the number of images per scene
 full_imgs = get_image_info(hdul)
@@ -130,7 +130,7 @@ cal_radiance_img = get_true_calrad(all_offsets, wl_um, filt, ucs_slopemaps, hcs_
 BANDS = [(0, 77), (77, 240), (240, 403), (403, 480)]
 
 #import the file that uses 2025 TVAC data to calculate the gain using LEIF images in the UCS blocks
-gain_full = np.load('../npy_products/gain_allpos_UCSLeif_0intcpt_NO_v1.npy')
+gain_full = np.load(lv_ciris / 'npy_products' / 'gain_allpos_UCSLeif_0intcpt_NO_v1.npy')
 gain = [gain_full[..., c0:c1] for c0, c1 in BANDS]
 
 #**for TVAC or lunar panoramas, calculate the gain using the first two calibration images of the sequence**
@@ -157,7 +157,7 @@ final_radiance = corrected_radiance(emitted_radiance)
 
 
 #%%
-#stitch denoised slices to create the radiance panorama and de-stripe and denoise full panorama
+#destripe each image slice and stitch slices into one panorama per band (original and destriped)
 band_pans_radiance, band_pans_radiance_clean = stitch_radiance_panoramas(final_radiance)
 
 
@@ -179,7 +179,9 @@ plot_panorama(band_pans_btemp, band_pans_btemp_clean, band_idx=3, measurement='b
 
 
 # %%
-np.savez("reference_outputs.npz",
-         *band_pans_radiance, *band_pans_radiance_clean,
-         *band_pans_btemp, *band_pans_btemp_clean)
+# compare against the reference saved before the cleanup (see .gitignore)
+ref = np.load(HERE / "reference_outputs.npz")
+new = [*band_pans_radiance, *band_pans_radiance_clean,
+       *band_pans_btemp, *band_pans_btemp_clean]
+print(all(np.allclose(ref[f"arr_{k}"], a, equal_nan=True) for k, a in enumerate(new)))
 # %%
