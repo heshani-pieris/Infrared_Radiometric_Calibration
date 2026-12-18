@@ -1,5 +1,3 @@
-#this function performs an interpolation between the leading and trailing UCS images of each FOC block
-#so that each science image between them gets a corresponding offset image
 #this function performs an interpolation between the leading and trailing UCS blocks of each science (FOC) block
 #so that each science image between them gets a corresponding offset image.
 #UCS frames are assigned to science blocks by position rather than by image-ID gaps:
@@ -33,10 +31,37 @@ def _block_mean(blk):
     return tuple(sum(c[k] for c in blk) / n for k in (0, 2, 3, 4))
 
 
-def offset_interpolation(cal_imgs, sci_imgs, n_ucs=None, plot=True, band=0):
-    #n_ucs: number of UCS frames per leading/trailing block (e.g. 8).
-    #       None = split each shared UCS run in half and use all UCS before the first / after the last science block.
-    #plot=True draws a validation plot for one band (band index 0-3)
+def offset_interpolation(cal_imgs, sci_imgs, n_ucs=None, plot=False, band=0):
+
+    """
+    Interpolate an offset (UCS) image for every science image.
+
+    Science images are grouped into FOC blocks (a new block starts wherever
+    a UCS frame falls between two science IDs). For each block, the leading
+    and trailing UCS frames are averaged, and the offset DN and the two
+    temperatures are linearly interpolated in image ID to each science
+    image. Image ID is used as a proxy for time, so this assumes even image
+    spacing and a linear offset drift between UCS blocks.
+
+    A UCS run shared by two science blocks (e.g. 16 UCS = 8 trailing + 8
+    leading) is split between them by position, not by ID gaps. Works with
+    raw or averaged science images (fractional IDs, e.g. 16.5).
+
+    cal_imgs : per band, list of (dn_image, cal_src, image_id, temp_a, temp_b)
+    sci_imgs : per band, list of (dn_image, image_id)
+    n_ucs    : UCS frames to use per leading/trailing block. None = split
+               shared runs in half; use all UCS before the first / after the
+               last science block.
+    plot     : draw a validation plot for one band
+    band     : band index (0-3) for the plot
+
+    Returns a tuple (one list per band) of the original UCS and HCS frames
+    plus one interpolated offset per science image, all as
+    (dn_image, cal_src, image_id, temp_a, temp_b) sorted by image ID.
+    Interpolated offsets have cal_src = 1 (UCS), so get_true_calrad converts
+    them as UCS images. Science blocks without both a leading and a trailing
+    UCS block are skipped and get no offset. Source 3 frames are not included.
+    """
 
     cal_img_offsets = [[] for _ in range(4)]
 
@@ -85,7 +110,7 @@ def offset_interpolation(cal_imgs, sci_imgs, n_ucs=None, plot=True, band=0):
             lead_dn, lead_id, lead_t1, lead_t2 = _block_mean(lead_blk)
             trail_dn, trail_id, trail_t1, trail_t2 = _block_mean(trail_blk)
 
-            print(f"Channel {i}, sci block {k}: IDs {start}-{end} ({len(blk)} imgs) | "
+            print(f"Band {i+1}, sci block {k}: IDs {start}-{end} ({len(blk)} imgs) | "
                   f"lead UCS {lead_blk[0][2]}-{lead_blk[-1][2]} ({len(lead_blk)}) | "
                   f"trail UCS {trail_blk[0][2]}-{trail_blk[-1][2]} ({len(trail_blk)})")
 
@@ -129,7 +154,6 @@ def offset_interpolation(cal_imgs, sci_imgs, n_ucs=None, plot=True, band=0):
 
 def _plot_offset_interpolation(ucs_imgs, hcs_imgs, records, band):
 
-    print({key: (type(v).__name__, np.shape(v)) for key, v in records[0].items()})
     print("UCS temps:", [(c[3], c[4]) for c in ucs_imgs[:3]])
     
     fig, (ax0, ax1, ax2) = plt.subplots(3, 1, figsize=(20, 10), sharex=True,
@@ -156,71 +180,30 @@ def _plot_offset_interpolation(ucs_imgs, hcs_imgs, records, band):
     ax1.scatter(ucs_ids, [np.median(c[0]) for c in ucs_imgs], s=6, color="0.75", label="raw UCS frames")
     for k, r in enumerate(records):
         col = colors[k % 10]
+        ax1.plot([r["lead_id"], r["trail_id"]], [r["lead_dn"], r["trail_dn"]], "--", color=col, lw=1)
+        ax1.scatter([r["lead_id"], r["trail_id"]], [r["lead_dn"], r["trail_dn"]],
+                    marker="D", s=45, color=col, edgecolor="k", zorder=3)
+        ax1.scatter(r["sci"], r["sci_dn"], s=12, color=col, zorder=3)
+    ax1.set_ylabel("Median offset DN")
+    ax1.legend(loc="best")
+
+    #panel 3: UCS temperature (mean of t1, t2)
+    ax2.scatter(ucs_ids, [(c[3] + c[4]) / 2 for c in ucs_imgs], s=6, color="0.75")
+    for k, r in enumerate(records):
+        col = colors[k % 10]
+        ax2.plot([r["lead_id"], r["trail_id"]], [r["lead_T"], r["trail_T"]], "--", color=col, lw=1)
+        ax2.scatter([r["lead_id"], r["trail_id"]], [r["lead_T"], r["trail_T"]],
+                    marker="D", s=45, color=col, edgecolor="k", zorder=3)
+        ax2.scatter(r["sci"], r["sci_T"], s=12, color=col, zorder=3)
+    ax2.set_ylabel("UCS temperature (°C, mean of t1, t2)")
+    ax2.set_xlabel("Image ID")
+
+    ax0.set_title(f"Band {band + 1}: UCS offset interpolation "
+                  f"(▶ leading UCS, ◀ trailing UCS, ◆ block means, dots = interpolated science offsets)")
+    plt.tight_layout()
+    plt.show()
         
-"""
-from group_img_blocks import group_img_blocks
 
-def offset_interpolation(cal_imgs, sci_imgs):
-
-    cal_img_offsets = [[] for _ in range(4)]
-
-    for i in range(4):
-
-        #pick through each band separately
-        channel_data = cal_imgs[i]
-
-        #Separate calibration types, sorted by frame ID to guarantee block order
-        ucs_imgs = sorted([cal for cal in channel_data if cal[1] == 1], key=lambda c: c[2])
-        hcs_imgs = sorted([cal for cal in channel_data if cal[1] == 2], key=lambda c: c[2])
-
-        #sort image IDs of the science images in this channel (img_id is index 1 of each tuple)
-        sci_ids = sorted(sci[1] for sci in sci_imgs[i])
-
-        #create a dictionary based on image ID of both ucs and hcs calibration images
-        offset_dict = {cal[2]: cal for cal in ucs_imgs + hcs_imgs}
-
-        #if there are multiple UCS images per scene these get seperated into blocks to be averaged later
-        ucs_blocks = group_img_blocks(ucs_imgs)
-
-        if len(ucs_blocks) % 2:
-            print(f"Channel {i}: odd number of UCS blocks ({len(ucs_blocks)}); last block unpaired")
-        print(f"Channel {i}: UCS block sizes = {[len(b) for b in ucs_blocks]}")
-
-        #loop through the UCS image blocks and assign pairs as each FOC block has a leading and trailing UCS image
-        for b_idx in range(0, len(ucs_blocks) - 1, 2):
-
-            lead_blk = ucs_blocks[b_idx]        # leading UCS block
-            trail_blk = ucs_blocks[b_idx + 1]   # trailing UCS block
-
-            #Average the leading and trailing blocks in terms of DN, frame ID, t1, t2 (indices 0, 2, 3, 4)
-            lead_dn, lead_id, lead_t1, lead_t2 = (sum(c[k] for c in lead_blk) / len(lead_blk) for k in (0, 2, 3, 4))
-            trail_dn, trail_id, trail_t1, trail_t2 = (sum(c[k] for c in trail_blk) / len(trail_blk) for k in (0, 2, 3, 4))
-
-            #pick out the science images that actually exist between these two UCS frames
-            science_ids = [fid for fid in sci_ids if lead_id < fid < trail_id]
-            print(f"Channel {i}: UCS block pair {b_idx // 2} (lead ID {lead_id}, trail ID {trail_id}) has {science_ids} science images between them")
-            
-            span = trail_id - lead_id
-
-            for fid in science_ids:
-                
-                #get the fractional distance of the science image between the leading UCS image and the trailing UCS
-                w = (fid - lead_id) / span
-
-                #using the fractional distance, linearly interpolate the offset DN and the two temperature values
-                offset_dn = lead_dn + w * (trail_dn - lead_dn)
-                t1 = lead_t1 + w * (trail_t1 - lead_t1)
-                t2 = lead_t2 + w * (trail_t2 - lead_t2)
-
-                #enter each new science image offset into the dictionary with the science image ID as the key
-                offset_dict[int(fid)] = (offset_dn, 1, int(fid), t1, t2)
-
-        #Final packaging sorted by frame ID
-        sorted_ids = sorted(offset_dict.keys())
-        cal_img_offsets[i] = [offset_dict[k] for k in sorted_ids]
-
-    return tuple(cal_img_offsets)
-"""
 
 
 
