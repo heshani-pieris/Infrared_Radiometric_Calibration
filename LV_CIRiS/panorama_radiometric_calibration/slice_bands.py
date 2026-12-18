@@ -1,9 +1,10 @@
+#this function slices all image data arrays (cal and science images) into their respective bands
 
 def slice_bands(cal_imgs, sci_imgs):
 
     # Define band boundaries in one place
     # Format: (start, end)
-    BANDS = [(403, 481), (240, 403), (77, 240), (0, 77)]
+    BANDS = [(0, 77), (77, 240), (240, 403), (403, 480)]
     
     # inner function to slice and store images and metadata
     def get_slices(img_list):
@@ -11,7 +12,7 @@ def slice_bands(cal_imgs, sci_imgs):
         # Create a container for each band: 
         # results = [[], [], [], []]
         # Index:    0   1   2   3
-        # Band:    B4  B3  B2  B1
+        # Band:    B1  B2  B3  B4
         results = [[] for bounds in BANDS]
         
         for item in img_list:
@@ -20,15 +21,10 @@ def slice_bands(cal_imgs, sci_imgs):
             
             for idx, (start, end) in enumerate(BANDS):
                 band_slice = data[:, start:end]
-                # Reconstruct the tuple with the slice + original metadata
+                #Reconstruct the tuple with the slice + original metadata
+                #* unpacks the metadata
                 results[idx].append((band_slice, *metadata))
         
-        return tuple(results)
+        return tuple(results) #immutable sequence of four mutable lists
 
     return get_slices(cal_imgs), get_slices(sci_imgs)
-
-
-#results[0]	B4	[(slice_img1, ...), (slice_img2, ...)]
-#results[1]	B3	[(slice_img1, ...), (slice_img2, ...)]
-#results[2]	B2	[(slice_img1, ...), (slice_img2, ...)]
-#results[3]	B1	[(slice_img1, ...), (slice_img2, ...)]

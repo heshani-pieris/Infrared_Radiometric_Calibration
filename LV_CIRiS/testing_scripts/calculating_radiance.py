@@ -13,26 +13,44 @@ sys.path.append(parent_dir)
 
 from cal_transfer_process.read_filter_excel import read_filter_excel    
 from cal_transfer_process.calculate_radiance import calculate_radiance
+from cal_transfer_process.ubol_window import read_ubol_window
+
+
 from scipy.interpolate import interp1d
 
 func4 = read_filter_excel('../filter_functions', 'Band4_LV-CIRIS.xlsx', '1', 7)
+window_interp = read_ubol_window('../filter_functions', 'ubol_window_transmission.xlsx', 'Sheet1')
 
 lambda4_start = 9e-6
-lambda4_end = 1.5e-5
+lambda4_end = 1.45e-5
 
-temp = 24
+temp = 85.56388434
+
+#25.758216343238328
 
 emissivity = 1
 
-apparent_radiance = calculate_radiance(
-                func4, 
-                temp, 
-                lambda4_start, 
-                lambda4_end, 
-                emissivity
-            )
+rad_no_window = calculate_radiance(
+    func4,
+    lambda x: 1,
+    temp,
+    lambda4_start,
+    lambda4_end,
+    1
+)
 
-print(f"Apparent radiance for Band 4 at {temp}°C: {apparent_radiance:.3e} W m^-2 sr^-1")
+rad_with_window = calculate_radiance(
+    func4,
+    window_interp,
+    temp,
+    lambda4_start,
+    lambda4_end,
+    1
+)
+
+print("No window:", rad_no_window)
+print("With window:", rad_with_window)
+print("Ratio:", rad_with_window / rad_no_window)
 
 
 temp_array = np.arange(-270, 1005, 5)
