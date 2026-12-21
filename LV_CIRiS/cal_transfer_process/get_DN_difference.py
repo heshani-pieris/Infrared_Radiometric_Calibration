@@ -11,6 +11,7 @@
 #- diff1_DN_2CS: the DN difference between the onboard source and the external source at temp T1 for 2CS
 #- diff2_DN_2CS: the DN difference between the onboard source and the external source at temp T2 for 2CS
 
+#%%
 def get_DN_difference(image_array, edge1, edge2, TVAC):
 
     if TVAC == 'hot' or TVAC == 'cold' or TVAC == 'ambient':
@@ -72,3 +73,4 @@ def get_DN_difference(image_array, edge1, edge2, TVAC):
         diff2_DN_1CS = (onb2_DN_1CS) - (lab2_DN_1CS) #HCS DN - LEIF DN at temp T2
 
         return diff1_DN_1CS, diff2_DN_1CS
+# %%

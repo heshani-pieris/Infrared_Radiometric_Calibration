@@ -1,11 +1,21 @@
-.ipynb_checkpoints/
-*.npy
-*.jpg
-*.zip
-*.fits
-*.xlsx
-*.npy
-.vscode/
-.venv/
+# Python / editor
 __pycache__/
-__init__.py
+*.pyc
+.venv/
+.vscode/
+.ipynb_checkpoints/
+
+# data and generated products 
+*.npy
+*.npz
+*.fits
+*.csv
+*.xlsx
+*.zip
+
+# figures
+*.png
+*.jpg
+
+# personal scratch work
+LV_CIRiS/testing_scripts/

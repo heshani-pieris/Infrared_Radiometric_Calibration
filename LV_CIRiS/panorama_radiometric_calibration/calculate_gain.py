@@ -1,43 +1,81 @@
-#this function calculates the gain for each band by finding the two frames with the largest 
-#temperature difference
+#this function calculates the gain for each band using the first UCS and HCS images of the sequence
+#this is the method that should be followed for lunar datasets
+#but this does not work for ambient/lab datasets as the HCS does not work as expected in these conditions (due to convection)
+#for those, load the TVAC-derived gain instead (see main script LV_CIRiS_final_piepline.py)
 
-#arguments:
-#- calsrc_radiance: a list of 4 lists (one for each band), where each inner list contains 
-# tuples of (radiance_array, cal_src, id, avg_temp) - output from get_true_rad.py
-#- cal_imgs: a list of 4 lists (one for each band), where each inner list contains 
-# tuples of (DN_array, cal_src, id, t1, t2) - output from slice_bands.py
+import numpy as np
 
 
-#enumerate(calsrc_radiance_band4) -> [ (0, (rad_val, ...)), (1, (rad_val, ...)), ... ]
-#key=lambda x: x[1][3] -> x represents one item from the enumerated list: (index, (radiance, src, id, t1, t2)), 
-#x[1] grabs the inner data tuple: (radiance, src, id, t1, t2),
-#x[1][3] grabs the average temperature value
-#The result of that max() function is still an enumerated pair, like (5, (0.0045, 1, ...))
+from group_img_blocks import group_img_blocks
+from cal_transfer_process.calculate_radiance import calculate_radiance
+from lv_ciris_config import CAL_EMISSIVITY
 
-def calculate_gain(calsrc_radiance, cal_imgs):
 
+#this function is used to pick out one type of calibration source;
+#group into blocks if necessary (e.g., if there are multiple UCS images with consecutive IDs);
+#then average the DN and temperature of the first block for the calibration source type 
+
+def first_block_mean(frames, cal_type, max_gap=1):
+
+    """
+    Average DN and temperature over the first block of one calibration source.
+
+    frames : list of tuples (dn_image, cal_type, image_id, temp_a, temp_b)
+             where temp_a/temp_b are the center and side sensor readings of the HCS and UCS.
+    cal_type : 1 = UCS, 2 = HCS
+    max_gap : largest image-ID gap allowed within one block
+
+    If each scene has only one image per source, the first block is just
+    that single image.
+    """
+
+    #first filter the frames to only include those of the specified calibration source type (cal_type)
+    #then sort the filtered frames by image ID (item[2])
+    #f[0] - image array, f[1] - calibration source, f[2] - img ID, f[3], f[4] - temperatures from the two sensors
+    selected = sorted([f for f in frames if f[1] == cal_type], key=lambda f: f[2])
+    block = group_img_blocks(selected, max_gap)[0]
+
+    #calculate the mean DN and mean temperature of the first block
+    dn = np.mean([f[0] for f in block], axis=0)
+    temp = np.mean([(f[3] + f[4]) / 2 for f in block])   
+    
+    return dn, temp
+
+
+
+#this function calculates the gain for each band using the first UCS and HCS images of the sequence
+#the radiances of the images are calculated using the Planck function and the cal-transfer slopes and intercepts
+
+def calculate_gain(cal_img, wl_um, filt,
+                 ucs_slopemaps, ucs_intcptmaps, hcs_slopemaps, hcs_intcptmaps,
+                 emissivity=CAL_EMISSIVITY):
+
+    """
+    Two-point gain (radiance per DN) for each band from the UCS and HCS.
+
+    Source radiances come from the band-integrated Planck function at each
+    source's temperature, converted to true radiance with the cal-transfer
+    slope and intercept maps. Assumes the gain is constant over the sequence,
+    since only the first block of each source is used.
+
+    Pixels where UCS and HCS DN are equal (e.g., dead pixels) give inf/nan.
+    """
+
+    #the gains are saved separately for each band
     gains = []
-
+    
     for i in range(4):
 
-        #find the index of the max avg temp directly
-        max_idx, max_tuple = max(enumerate(calsrc_radiance[i]), key=lambda x: x[1][3])
-        min_idx, min_tuple = min(enumerate(calsrc_radiance[i]), key=lambda x: x[1][3])
-
-        #pull radiance array from the radiance tuple
-        max_rad = max_tuple[0]
-        min_rad = min_tuple[0]
-
-        #pull DN from the calibration images list - cal_imgs[band_idx][img_idx][0]
-        max_dn = cal_imgs[i][max_idx][0]
-        min_dn = cal_imgs[i][min_idx][0]
-        #print(max_dn.shape)
+        # Average the DN and temperature of each source's first block
+        ucs_dn, ucs_temp = first_block_mean(cal_img[i], 1)
+        hcs_dn, hcs_temp = first_block_mean(cal_img[i], 2)
         
-        gain = (max_rad - min_rad) / (max_dn - min_dn)
+        print(f"Band {i}: UCS T = {ucs_temp:.3f} C, HCS T = {hcs_temp:.3f} C")
 
-        #print(max_tuple[3], min_tuple[3])
-        #print(max_tuple[2], min_tuple[2])
+        # Apparent radiance → true radiance via the cal-transfer maps
+        ucs_rad = calculate_radiance(wl_um[i], filt[i], ucs_temp, emissivity) * ucs_slopemaps[i] + ucs_intcptmaps[i]
+        hcs_rad = calculate_radiance(wl_um[i], filt[i], hcs_temp, emissivity) * hcs_slopemaps[i] + hcs_intcptmaps[i]
 
-        gains.append(gain)
-    
+        gains.append((ucs_rad - hcs_rad) / (ucs_dn - hcs_dn))
+
     return gains

@@ -8,27 +8,27 @@
 #returns:
 #- spec_interp: an interpolator function that takes wavelength in μm and returns the corresponding filter response
 
+#%%
 import os
 import pandas as pd
-from scipy.interpolate import interp1d
+import numpy as np
 
 
 def read_filter_excel(dirname, filename, sheet, skipnum):
+    
+    df = pd.read_excel(os.path.join(dirname, filename), sheet_name=sheet, skiprows=skipnum)
+    
+    #errors='coerce' turns anything that isn't a number into NaN
+    #then convert both columns to numpy arrays
+    wl_nm = pd.to_numeric(df.iloc[:, 0], errors='coerce').to_numpy()
+    resp  = pd.to_numeric(df['Average'], errors='coerce').to_numpy()
 
-    excel_path = os.path.join(dirname, filename)
-    df = pd.read_excel(excel_path, sheet_name=sheet, skiprows=skipnum)
+    #only keep the rows where both wavelength and response are finite numbers and convert wavelength to microns
+    good = np.isfinite(wl_nm) & np.isfinite(resp)   
+    wl_um, resp = wl_nm[good] * 1e-3, resp[good]
 
-    #extract the wavelength and transmission data from the first two columns of the data sheet
-    wavelength_nm = df.iloc[:, 0].values  
-    response = df['Average'].values           
+    #get sorted index order of wavelengths
+    order = np.argsort(wl_um)                       
+    
+    return resp[order], wl_um[order]
 
-    wavelength_um = wavelength_nm * 1e-3
-
-    # Create interpolator using μm
-    spec_interp = interp1d(
-        wavelength_um,
-        response,
-        bounds_error=False,
-        fill_value=0.0
-    )
-    return spec_interp
